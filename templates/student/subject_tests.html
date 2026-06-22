@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ subject_name }} Testlari | EduPrime{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <div class="mb-10">
+        <a href="{% url 'courses' %}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 mb-4 transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i> Barcha fanlarga qaytish
+        </a>
+        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center justify-center text-xl">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            {{ subject_name }}
+        </h1>
+        <p class="mt-2 text-slate-600 dark:text-slate-400">{{ subject_name }} fani bo'yicha barcha mavjud testlar ro'yxati.</p>
+    </div>
+
+    {% if tests %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+            {% for test in tests %}
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-300 flex flex-col h-full group">
+                <div class="relative h-32 overflow-hidden shrink-0">
+                    {% if test.cover_image %}
+                        <img src="{{ test.cover_image.url }}" alt="{{ test.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    {% else %}
+                        <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+                            <span class="text-white font-bold text-xl opacity-50"><i class="fas fa-book-open"></i></span>
+                        </div>
+                    {% endif %}
+                    <div class="absolute top-2 right-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-2 py-1 rounded-md font-bold text-[11px] shadow-sm">
+                        {% if test.price > 0 %}
+                            <span class="text-slate-900 dark:text-white">{{ test.price }} UZS</span>
+                        {% else %}
+                            <span class="text-emerald-500">Bepul</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="p-4 flex flex-col flex-grow">
+                    <div class="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mb-2 uppercase tracking-wider">
+                        <i class="fas fa-layer-group"></i> {{ test.questions.count }} TA SAVOL
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 leading-snug">
+                        {{ test.title }}
+                    </h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-[13px] line-clamp-2 mb-4">
+                        {{ test.description|default:"Ta'rif kiritilmagan." }}
+                    </p>
+                    <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-700">
+                        <a href="{% url 'lms:take_test' test.id %}" class="block w-full text-center px-3 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-[13px] font-bold rounded-xl transition-colors">
+                            Boshlash &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-20 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700">
+            <p class="text-slate-500 dark:text-slate-400">Bu fanda hozircha testlar yo'q.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

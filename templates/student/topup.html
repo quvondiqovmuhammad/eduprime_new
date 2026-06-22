@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Balansni to'ldirish | EduPrime{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8 flex justify-center items-center min-h-[60vh]">
+    <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-10 max-w-lg w-full text-center">
+        
+        <div class="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6 text-blue-600 dark:text-blue-400">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        </div>
+        
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">Balansni to'ldirish</h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-8 text-sm px-4">Balansni to'ldirish uchun quyidagi Telegram manziliga murojaat qiling va shaxsiy ID raqamingizni taqdim eting.</p>
+        
+        <div class="bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 rounded-2xl p-6 mb-8">
+            <div class="text-indigo-600 dark:text-indigo-400 font-semibold text-sm uppercase tracking-wider mb-2">Sizning ID raqamingiz</div>
+            <div class="text-5xl font-extrabold text-slate-900 dark:text-white tracking-widest">{{ user.unique_id }}</div>
+            <div class="text-xs text-indigo-500/70 mt-2 font-medium">Ushbu raqamni yodingizda saqlang yoki nusxalab oling</div>
+        </div>
+
+        <a href="https://t.me/Mr_700M007" target="_blank" class="w-full inline-flex justify-center items-center gap-3 px-6 py-4 bg-[#2AABEE] hover:bg-[#2298D6] text-white text-lg font-bold rounded-xl transition-transform hover:-translate-y-1 shadow-lg shadow-[#2AABEE]/30">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.65-.8 5.48-1.14 7.13-.14.7-.4.94-.65.96-.54.05-.96-.36-1.48-.7-1.07-.7-1.53-1.03-2.31-1.55-.91-.6-.31-.93.21-1.47.14-.14 2.59-2.37 2.64-2.58.01-.03.01-.12-.04-.17-.05-.05-.12-.03-.17-.02-.08.02-1.41.9-4.07 2.7-.39.27-.75.4-1.07.39-.35-.01-1.03-.2-1.54-.37-.62-.2-1.11-.31-1.07-.65.02-.18.27-.36.75-.55 2.94-1.28 4.9-2.08 5.89-2.5 2.83-1.17 3.42-1.38 3.78-1.38.08 0 .26.02.38.12.1.08.14.2.15.3z"/></svg>
+            @Mr_700M007 ga yozish
+        </a>
+        
+        <div class="mt-6">
+            <a href="{% url 'profile' %}" class="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium transition-colors">Ortga qaytish</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

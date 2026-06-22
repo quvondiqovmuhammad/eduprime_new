@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Xaridni tasdiqlash | EduPrime{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-16">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+        
+        <div class="bg-indigo-600 px-8 py-8 text-white text-center">
+            <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm border-2 border-white/30">
+                <i class="fas fa-shopping-cart text-3xl"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold tracking-tight">Xaridni tasdiqlash</h2>
+            <p class="text-indigo-100 mt-2 text-lg">Ushbu testni yechish uchun xaridni amalga oshiring</p>
+        </div>
+
+        <div class="p-8">
+            <div class="mb-8 bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-100 dark:border-slate-700">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">{{ test.title }}</h3>
+                <p class="text-slate-600 dark:text-slate-400 text-sm mb-4">{{ test.description|truncatewords:25 }}</p>
+                <div class="flex flex-wrap items-center gap-4 text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    <span class="flex items-center gap-2"><i class="fas fa-layer-group text-indigo-500"></i> {{ test.questions.count }} ta savol</span>
+                    <span class="flex items-center gap-2"><i class="fas fa-user-tie text-indigo-500"></i> {{ test.author.first_name|default:test.author.username }}</span>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 mb-8 border-2 border-slate-100 dark:border-slate-800">
+                <div class="flex justify-between items-center mb-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-sm">Test narxi</span>
+                    <span class="text-2xl font-black text-slate-900 dark:text-white">{{ test.price }} UZS</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-sm">Sizning balansingiz</span>
+                    <span class="text-lg font-bold {% if wallet.balance >= test.price %}text-emerald-500{% else %}text-red-500{% endif %}">
+                        {{ wallet.balance }} UZS
+                    </span>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                {% if wallet.balance >= test.price %}
+                    <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-200 dark:shadow-none flex items-center justify-center gap-3 text-lg">
+                        <i class="fas fa-check-circle"></i> Tasdiqlash va Boshlash
+                    </button>
+                {% else %}
+                    <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl mb-6">
+                        <p class="text-red-600 dark:text-red-400 font-medium text-sm">
+                            Hisobingizda yetarli mablag' yo'q. Iltimos, avval balansingizni to'ldiring.
+                        </p>
+                    </div>
+                    <a href="{% url 'topup' %}" class="flex w-full items-center justify-center gap-2 py-4 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold rounded-xl transition-all text-lg">
+                        <i class="fas fa-wallet"></i> Balansni to'ldirish
+                    </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

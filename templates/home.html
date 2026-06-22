@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}EduPrime | Premium Attestatsiya Platformasi{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 relative z-10 pb-24 md:pb-8">
+
+    <section id="sec-home" class="section-active">
+
+        <div class="flex flex-col lg:flex-row items-center justify-between min-h-[65vh] py-10 gap-12">
+            
+            <div class="lg:w-1/2 text-left" data-aos="fade-right">
+                <div class="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 rounded text-primary text-xs font-semibold mb-6 border border-indigo-100 dark:border-indigo-500/20">
+                    <i class="fas fa-chart-line"></i> Attestatsiya 2026
+                </div>
+                <h1 class="text-4xl lg:text-6xl font-extrabold text-dark dark:text-white leading-tight mb-6 tracking-tight">
+                    Kasbiy malakangizni <span class="text-primary">zamonaviy</span> usulda oshiring.
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400 text-lg max-w-lg mb-8 leading-relaxed">
+                    Platforma orqali DTM standartidagi testlarni yeching, aniq tahlillarga ega bo'ling va o'zlashtirish darajangizni muntazam kuzatib boring.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="{% if user.is_authenticated %}{% url 'courses' %}{% else %}{% url 'login' %}{% endif %}" class="primary-btn px-6 py-3 text-base flex items-center justify-center gap-2">
+                        Testlarni boshlash <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                    <a href="#features" id="scroll-to-features" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-6 py-3 rounded-lg font-semibold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                        Tizim haqida
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:w-1/2 w-full relative flex flex-col justify-center lg:justify-end" data-aos="fade-left">
+                
+                <div class="w-full max-w-lg mx-auto lg:ml-auto mb-6 flex flex-wrap justify-center lg:justify-end gap-2 z-10 relative">
+                    <span class="float-badge bg-blue-50 text-blue-600 border border-blue-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0s;"><i class="fas fa-calculator mr-1"></i> Matematika</span>
+                    <span class="float-badge bg-purple-50 text-purple-600 border border-purple-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.2s;"><i class="fas fa-atom mr-1"></i> Fizika</span>
+                    <span class="float-badge bg-sky-50 text-sky-600 border border-sky-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.4s;"><i class="fas fa-globe mr-1"></i> Ingliz tili</span>
+                    <span class="float-badge bg-indigo-50 text-indigo-600 border border-indigo-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.6s;"><i class="fas fa-laptop-code mr-1"></i> Informatika</span>
+                    <span class="float-badge bg-rose-50 text-rose-600 border border-rose-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.8s;"><i class="fas fa-book mr-1"></i> Ona tili va adabiyot</span>
+                    <span class="float-badge bg-orange-50 text-orange-600 border border-orange-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.0s;"><i class="fas fa-monument mr-1"></i> Tarix</span>
+                    <span class="float-badge bg-cyan-50 text-cyan-600 border border-cyan-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.2s;"><i class="fas fa-flask mr-1"></i> Kimyo</span>
+                    <span class="float-badge bg-teal-50 text-teal-600 border border-teal-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.4s;"><i class="fas fa-dna mr-1"></i> Biologiya</span>
+                    <span class="float-badge bg-emerald-50 text-emerald-600 border border-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.6s;"><i class="fas fa-globe-americas mr-1"></i> Geografiya</span>
+                </div>
+
+                <div class="w-full max-w-lg mx-auto lg:ml-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+                        <div class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+                        <div class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+                    </div>
+                    <div class="p-6 bg-white dark:bg-slate-900">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <p class="text-sm font-bold text-dark dark:text-slate-200">Joriy o'zlashtirish</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Barcha fanlar kesimida</p>
+                            </div>
+                            <span class="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded text-xs font-bold border border-emerald-100 dark:border-emerald-500/20">+12% O'sish</span>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
+                                    <span>Mutaxassislik fani</span>
+                                    <span>86%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5">
+                                    <div class="bg-primary h-1.5 rounded-sm" style="width: 86%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
+                                    <span>Pedagogik mahorat</span>
+                                    <span>72%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5">
+                                    <div class="bg-blue-500 h-1.5 rounded-sm" style="width: 72%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
+                                    <span>Kasb standarti</span>
+                                    <span>94%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5">
+                                    <div class="bg-emerald-500 h-1.5 rounded-sm" style="width: 94%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-primary"><i class="fas fa-robot"></i></div>
+                                <div>
+                                    <p class="text-xs font-bold text-dark dark:text-slate-200">AI Tahlil xulosasi</p>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Tavsiyalar tayyorlandi</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-16 md:py-24 flex flex-col lg:flex-row items-center gap-12 lg:gap-16 border-t border-slate-200 dark:border-slate-800" data-aos="fade-up">
+            <div class="lg:w-1/2 text-left">
+                <div class="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 rounded text-primary text-xs font-semibold mb-6 border border-indigo-100 dark:border-indigo-500/20">
+                    <i class="fas fa-video"></i> Video qo'llanmalar
+                </div>
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight text-dark dark:text-white">
+                    Murakkab testlarning <br><span class="text-primary">batafsil video yechimlari</span>
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg mb-8 leading-relaxed">
+                    Tushunarsiz va qiyin savollarda to'xtab qolmang. Har bir murakkab test uchun mutaxassislar tomonidan tayyorlangan qadam-baqadam video tahlillarni ko'ring.
+                </p>
+                <ul class="space-y-4 mb-10">
+                    <li class="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
+                        <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 text-xs"><i class="fas fa-check"></i></div>
+                        Attestatsiya standartidagi savollar tahlili
+                    </li>
+                    <li class="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
+                        <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 text-xs"><i class="fas fa-check"></i></div>
+                        To'g'ri javobni topishning mantiqiy usullari
+                    </li>
+                    <li class="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
+                        <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 text-xs"><i class="fas fa-check"></i></div>
+                        Testda vaqtni tejash sirlari va layfxaklar
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="lg:w-1/2 w-full relative" data-aos="fade-left">
+                <div class="solid-card p-3 bg-white dark:bg-slate-900 w-full max-w-lg mx-auto relative z-10">
+                    <div class="aspect-video bg-slate-900 rounded-lg relative flex items-center justify-center overflow-hidden group cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-300" alt="Video dars">
+                        <div class="absolute inset-0 bg-primary/20 mix-blend-multiply"></div>
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(79,70,229,0.5)] group-hover:scale-110 transition-transform z-10">
+                            <i class="fas fa-play text-primary text-xl ml-1"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 w-full p-5 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                            <span class="bg-primary text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Test Tahlili</span>
+                            <h4 class="text-white font-bold mt-2 text-sm md:text-base leading-snug">Attestatsiya 2026: Murakkab testlarning video yechimlari va sirlari</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute -right-4 md:-right-8 -bottom-6 solid-card p-4 bg-white dark:bg-slate-900 flex items-center gap-4 z-20 animate-bounce" style="animation-duration: 3s;">
+                    <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 border border-emerald-100 dark:border-emerald-500/20">
+                        <i class="fas fa-chalkboard-teacher text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-dark dark:text-slate-200">100+ dan ortiq</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Batafsil video yechimlar</p>
+                    </div>
+                </div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-indigo-50/50 dark:bg-indigo-500/5 rounded-full blur-3xl -z-10"></div>
+            </div>
+        </div>
+
+        <div class="py-16 border-t border-slate-200 dark:border-slate-800" id="features">
+            <div class="mb-12" data-aos="fade-up">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-dark dark:text-white mb-2">Tizimning asosiy afzalliklari</h2>
+                <p class="text-slate-500 dark:text-slate-400">O'quv jarayonini boshqarish va monitoring qilish uchun to'liq yechim.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="solid-card p-6 dark:bg-slate-900 dark:border-slate-800 hover:shadow-xl dark:hover:shadow-indigo-500/10" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-10 h-10 mb-4 rounded bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3 class="font-bold text-dark dark:text-slate-200 mb-2">Avtomatlashgan baholash</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Testlar yakunlangach, natijalar inson omilisiz hisoblanadi va to'liq hisobot taqdim etiladi.</p>
+                </div>
+                <div class="solid-card p-6 dark:bg-slate-900 dark:border-slate-800 hover:shadow-xl dark:hover:shadow-indigo-500/10" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-10 h-10 mb-4 rounded bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-600">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="font-bold text-dark dark:text-slate-200 mb-2">AI asosidagi diagnostika</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Tizim algoritmlari sizning xatolaringizni tahlil qilib, aynan qaysi mavzularda muammo borligini ko'rsatadi.</p>
+                </div>
+                <div class="solid-card p-6 dark:bg-slate-900 dark:border-slate-800 hover:shadow-xl dark:hover:shadow-indigo-500/10" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-10 h-10 mb-4 rounded bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="font-bold text-dark dark:text-slate-200 mb-2">Istalgan qurilmada</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Tizim mobil telefon, planshet va kompyuter uchun to'liq moslashtirilgan. Istalgan joyda test yeching.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-12 my-10" data-aos="zoom-in">
+            <div class="bg-dark rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
+                <div class="md:w-1/2 p-10 lg:p-14 flex flex-col justify-center text-left relative z-10">
+                    <div class="absolute -top-24 -left-24 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl -z-10"></div>
+                    
+                    <span class="bg-slate-800 text-amber-400 text-[10px] px-3 py-1 rounded w-fit mb-5 font-bold border border-slate-700 uppercase tracking-widest">Maqsad</span>
+                    <h2 class="text-3xl lg:text-4xl font-extrabold mb-6 text-white leading-tight">Yutuqlaringizni qog'ozga muhrlang</h2>
+                    <p class="text-slate-400 text-sm md:text-base mb-8 leading-relaxed">
+                        Yakuniy imtihonlardan muvaffaqiyatli o'ting va shaxsiy QR-kod bilan himoyalangan, platforma tomonidan tasdiqlangan elektron sertifikatni yuklab oling.
+                    </p>
+                    <a href="{% if user.is_authenticated %}{% url 'courses' %}{% else %}{% url 'login' %}{% endif %}" class="bg-amber-500 hover:bg-amber-400 text-dark px-8 py-3 rounded-lg font-bold w-fit text-sm transition-colors shadow-[0_0_20px_rgba(245,158,11,0.3)] inline-block">
+                        Sertifikatga ega bo'lish
+                    </a>
+                </div>
+                
+                <div class="md:w-1/2 bg-slate-800 p-8 lg:p-12 flex items-center justify-center border-l border-slate-700 relative overflow-hidden">
+                    
+                    <div class="relative w-full max-w-[450px] aspect-[1.414] bg-[#FAFAFA] rounded shadow-2xl transform rotate-2 hover:rotate-0 hover:scale-105 transition-all duration-500 group overflow-hidden border border-slate-300">
+                        <div class="absolute inset-2 border-[3px] border-double border-amber-200 p-4 md:p-6 flex flex-col justify-between bg-white relative z-10">
+                            
+                            <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+                                <i class="fas fa-award text-[150px] text-slate-900"></i>
+                            </div>
+                            
+                            <div class="text-center relative z-10 mt-2">
+                                <h3 class="text-amber-600 font-black tracking-[0.2em] text-[8px] md:text-[10px] mb-1.5 uppercase">EduPrime Platformasi</h3>
+                                <h2 class="text-dark font-extrabold text-base md:text-2xl uppercase tracking-widest mb-2" style="font-family: serif;">Muvaffaqiyat Sertifikati</h2>
+                                <div class="w-16 h-0.5 bg-amber-400 mx-auto"></div>
+                            </div>
+
+                            <div class="text-center relative z-10 my-auto">
+                                <p class="text-[8px] md:text-[10px] text-slate-500 font-medium mb-1">Ushbu sertifikat quyidagi shaxsga taqdim etiladi:</p>
+                                <h1 class="text-xl md:text-3xl font-black text-primary italic mb-2 tracking-tight">{{ user.first_name|default:"Muhammad" }} {{ user.last_name|default:"Quvondiqov" }}</h1>
+                                <p class="text-[7px] md:text-[9px] text-slate-600 max-w-[85%] mx-auto leading-relaxed">
+                                    Attestatsiya sinovlaridan muvaffaqiyatli o'tib, o'z malakasini amalda isbotlaganligi uchun minnatdorchilik bilan topshirildi.
+                                </p>
+                            </div>
+
+                            <div class="flex justify-between items-end relative z-10 mb-2">
+                                <div class="w-10 h-10 md:w-14 md:h-14 bg-white border border-slate-200 p-1 rounded flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-qrcode text-lg md:text-2xl text-slate-800"></i>
+                                </div>
+                                
+                                <div class="absolute left-1/2 bottom-0 transform -translate-x-1/2 translate-y-1 md:translate-y-2 group-hover:rotate-180 transition-transform duration-700">
+                                    <div class="w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br from-amber-300 to-amber-500 rounded-full flex items-center justify-center border-2 border-white shadow-lg text-white">
+                                        <i class="fas fa-star text-[10px] md:text-sm"></i>
+                                    </div>
+                                </div>
+
+                                <div class="text-center">
+                                    <div class="w-16 md:w-20 border-b border-slate-800 mb-1 pb-1">
+                                        <span class="text-sm md:text-lg text-slate-800 font-serif italic font-bold">EduPrime</span>
+                                    </div>
+                                    <p class="text-[6px] md:text-[8px] text-slate-500 font-bold uppercase tracking-wider">Direktor</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const ctx = document.getElementById('myChart');
+    if (ctx) {
+        const chartDates = JSON.parse('{{ chart_dates|default:"[]"|safe }}');
+        const chartFoiz = JSON.parse('{{ chart_foiz|default:"[]"|safe }}');
+        
+        Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+        Chart.defaults.color = '#64748B';
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartDates.length ? chartDates : ['Test 1', 'Test 2', 'Test 3', 'Test 4'],
+                datasets: [{ 
+                    label: 'Natija %', 
+                    data: chartFoiz.length ? chartFoiz : [0, 45, 60, 95], 
+                    borderColor: '#4F46E5', 
+                    borderWidth: 2, 
+                    tension: 0.3,
+                    fill: true, 
+                    backgroundColor: 'rgba(79, 70, 229, 0.05)', 
+                    pointBackgroundColor: '#fff', 
+                    pointBorderColor: '#4F46E5',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                plugins: { legend: { display: false } }, 
+                scales: { 
+                    y: { beginAtZero: true, max: 100, grid: { color: '#F1F5F9' } }, 
+                    x: { grid: { display: false } } 
+                } 
+            }
+        });
+    }
+
+    // Custom smooth scroll with easing (1500ms)
+    function smoothScrollTo(targetId, duration) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset;
+        const startPosition = window.pageYOffset;
+        const distance = targetPosition - startPosition;
+        let startTime = null;
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function animation(currentTime) {
+            if (startTime === null) startTime = currentTime;
+            const timeElapsed = currentTime - startTime;
+            const progress = Math.min(timeElapsed / duration, 1);
+            const ease = easeInOutCubic(progress);
+            window.scrollTo(0, startPosition + distance * ease);
+            if (timeElapsed < duration) {
+                requestAnimationFrame(animation);
+            }
+        }
+
+        requestAnimationFrame(animation);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var scrollBtn = document.getElementById('scroll-to-features');
+        if (scrollBtn) {
+            scrollBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                smoothScrollTo('features', 1500);
+            });
+        }
+    });
+</script>
+{% endblock %}

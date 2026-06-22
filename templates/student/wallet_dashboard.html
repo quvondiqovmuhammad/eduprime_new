@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Mening Hamyonim | EduPrime{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="w-full max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                <div class="p-2 bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded-xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                </div>
+                Mening Hamyonim
+            </h2>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Moliya va to'lovlar monitoringi</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'profile' %}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium rounded-xl transition-colors text-sm">Ortga qaytish</a>
+            <a href="{% url 'topup' %}" class="px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl transition-colors shadow-sm flex items-center gap-2 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                To'ldirish
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="space-y-6">
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 rounded-3xl p-6 shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="text-slate-400 font-medium text-sm mb-1">Joriy balans</div>
+                <div class="text-4xl font-extrabold mb-6">{{ wallet.balance|floatformat:2|default:"0,00" }} <span class="text-lg font-medium text-slate-400">UZS</span></div>
+                <div class="flex justify-between items-center text-sm border-t border-slate-700 pt-4">
+                    <div>ID: <span class="font-bold">{{ user.unique_id }}</span></div>
+                    <div class="text-slate-400">EduPrime Pay</div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Moliyaviy tahlil</h3>
+                <div class="relative h-48 w-full flex justify-center items-center">
+                    {% if total_income > 0 or total_expense > 0 %}
+                        <canvas id="financeChart"></canvas>
+                    {% else %}
+                        <p class="text-slate-400 text-sm">Hali ma'lumot yo'q</p>
+                    {% endif %}
+                </div>
+                <div class="mt-6 grid grid-cols-2 gap-4">
+                    <div class="text-center p-3 bg-green-50 dark:bg-green-500/10 rounded-xl border border-green-100 dark:border-green-500/20">
+                        <div class="text-xs text-green-600 dark:text-green-400 font-semibold mb-1">Umumiy kirim</div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">+{{ total_income|floatformat:0 }}</div>
+                    </div>
+                    <div class="text-center p-3 bg-red-50 dark:bg-red-500/10 rounded-xl border border-red-100 dark:border-red-500/20">
+                        <div class="text-xs text-red-600 dark:text-red-400 font-semibold mb-1">Umumiy chiqim</div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">-{{ total_expense|floatformat:0 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col h-full">
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center justify-between">
+                To'lovlar tarixi
+                <span class="text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 px-3 py-1.5 rounded-full">{{ transactions.count }} ta amal</span>
+            </h3>
+            
+            <div class="flex-1 overflow-y-auto pr-2" style="max-height: 600px;">
+                {% if transactions %}
+                    <div class="space-y-3">
+                        {% for tx in transactions %}
+                        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex items-center justify-between hover:border-blue-200 dark:hover:border-blue-800 transition-colors">
+                            <div class="flex items-center gap-4">
+                                {% if tx.transaction_type == 'deposit' %}
+                                <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"></path></svg>
+                                </div>
+                                {% else %}
+                                <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"></path></svg>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <p class="text-base font-semibold text-slate-900 dark:text-white">{{ tx.description }}</p>
+                                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{{ tx.created_at|date:"d F Y, H:i" }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold {% if tx.transaction_type == 'deposit' %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                                    {% if tx.transaction_type == 'deposit' %}+{% else %}-{% endif %}{{ tx.amount|floatformat:0 }} UZS
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-slate-400">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <h4 class="text-lg font-medium text-slate-900 dark:text-white mb-1">Tarix bo'sh</h4>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm">Hali hech qanday to'lov yoki xarid amalga oshirilmagan</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if total_income > 0 or total_expense > 0 %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('financeChart').getContext('2d');
+        const isDarkMode = document.documentElement.classList.contains('dark');
+        
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Kirim', 'Chiqim'],
+                datasets: [{
+                    data: [Number('{{ total_income|default:0 }}'.replace(',', '.')), Number('{{ total_expense|default:0 }}'.replace(',', '.'))],
+                    backgroundColor: [
+                        '#22c55e',
+                        '#ef4444'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('uz-UZ').format(context.parsed) + ' UZS';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

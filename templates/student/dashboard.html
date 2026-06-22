@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}O'quvchi Paneli | EduPrime{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-10">
+        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">O'quvchi Paneli</h1>
+        <p class="mt-2 text-lg text-slate-600 dark:text-slate-400">Bilimingizni sinovdan o'tkazing va natijalaringizni kuzatib boring.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        <div class="lg:col-span-2 space-y-8">
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <i class="fas fa-clipboard-check text-indigo-500"></i> Mavjud Testlar
+            </h2>
+            
+            {% if available_tests %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                    {% for test in available_tests %}
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-300 flex flex-col h-full group">
+                        <div class="relative h-32 overflow-hidden shrink-0">
+                            {% if test.cover_image %}
+                                <img src="{{ test.cover_image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            {% else %}
+                                <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+                                    <span class="text-white font-bold text-xl opacity-50"><i class="fas fa-book-open"></i></span>
+                                </div>
+                            {% endif %}
+                            <div class="absolute top-2 right-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-2 py-1 rounded-md font-bold text-[11px] shadow-sm">
+                                {% if test.price > 0 %}<span class="text-slate-900 dark:text-white">{{ test.price }} UZS</span>{% else %}<span class="text-emerald-500">Bepul</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="p-4 flex flex-col flex-grow">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mb-2 uppercase tracking-wider">
+                                <i class="fas fa-layer-group"></i> {{ test.questions.count }} TA SAVOL
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 leading-snug">{{ test.title }}</h3>
+                            <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-700">
+                                <a href="{% url 'lms:take_test' test.id %}" class="block w-full text-center px-3 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-[13px] font-bold rounded-xl transition-colors">Boshlash &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+                    <p class="text-slate-500 dark:text-slate-400">Hozircha ishlash uchun faol testlar mavjud emas.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="space-y-8">
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <i class="fas fa-history text-emerald-500"></i> Mening Natijalarim
+            </h2>
+            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                {% if past_results %}
+                    <div class="space-y-4">
+                        {% for result in past_results %}
+                        <a href="{% url 'lms:test_result' result.id %}" class="block border border-slate-100 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 p-4 rounded-xl transition-all group">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-slate-900 dark:text-white truncate pr-4 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{{ result.test.title }}</h4>
+                                <span class="text-lg font-extrabold {% if result.percentage >= 60 %}text-emerald-500{% else %}text-red-500{% endif %}">
+                                    {{ result.percentage }}%
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                <span>{{ result.correct_answers }} / {{ result.total_questions }} to'g'ri</span>
+                                <span>{{ result.completed_at|date:"d M, Y H:i" }}</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center text-slate-500 dark:text-slate-400 py-4">Siz hali birorta ham test ishlamagansiz.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

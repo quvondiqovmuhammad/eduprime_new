@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ test.title }} | EduPrime{% endblock %}
+
+{% block content %}
+<div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <form id="testForm" method="POST" action="{% url 'lms:submit_test' test.id %}">
+        {% csrf_token %}
+        
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <div class="w-full lg:w-[320px] flex-shrink-0 space-y-6">
+                
+                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 text-center">
+                    <div class="flex items-center justify-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold mb-4">
+                        <i class="fas fa-map-marker-alt"></i> Navigatsiya
+                    </div>
+                    <div class="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl py-6">
+                        <div id="timerDisplay" class="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400 font-mono tracking-wider">
+                            00:00
+                        </div>
+                        <div class="text-xs font-bold text-slate-400 uppercase mt-2 tracking-widest">Qolgan vaqt</div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">Mutaxassislik</h4>
+                            <span class="text-xs text-slate-400">1-35</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-2">
+                            {% for q in questions %}
+                                {% if q.order <= 35 %}
+                                <button type="button" data-grid-target="{{ forloop.counter }}" class="grid-btn w-full aspect-square flex items-center justify-center rounded-lg font-bold text-sm border-2 border-slate-100 dark:border-slate-700 text-slate-500 hover:border-indigo-500 transition-colors">
+                                    {{ forloop.counter }}
+                                </button>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">Kasbiy standart</h4>
+                            <span class="text-xs text-slate-400">36-40</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-2">
+                            {% for q in questions %}
+                                {% if q.order >= 36 and q.order <= 40 %}
+                                <button type="button" data-grid-target="{{ forloop.counter }}" class="grid-btn w-full aspect-square flex items-center justify-center rounded-lg font-bold text-sm border-2 border-slate-100 dark:border-slate-700 text-slate-500 hover:border-indigo-500 transition-colors">
+                                    {{ forloop.counter }}
+                                </button>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">Pedagogik mahorat</h4>
+                            <span class="text-xs text-slate-400">41-50</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-2">
+                            {% for q in questions %}
+                                {% if q.order >= 41 %}
+                                <button type="button" data-grid-target="{{ forloop.counter }}" class="grid-btn w-full aspect-square flex items-center justify-center rounded-lg font-bold text-sm border-2 border-slate-100 dark:border-slate-700 text-slate-500 hover:border-indigo-500 transition-colors">
+                                    {{ forloop.counter }}
+                                </button>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 mb-6">
+                        <div class="flex items-center text-xs text-slate-500"><div class="w-3 h-3 rounded-full border-2 border-slate-200 dark:border-slate-600 mr-2"></div> Belgilanmagan</div>
+                        <div class="flex items-center text-xs text-slate-500"><div class="w-3 h-3 rounded-full bg-indigo-500 mr-2"></div> Belgilangan</div>
+                        <div class="flex items-center text-xs text-slate-500"><div class="w-3 h-3 rounded-full border-2 border-indigo-500 mr-2"></div> Hozirgi savol</div>
+                    </div>
+
+                    <button type="button" onclick="confirmSubmit()" class="w-full py-4 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white dark:bg-rose-900/20 dark:hover:bg-rose-600 font-bold rounded-xl transition-all border border-rose-100 dark:border-rose-900/50">
+                        <i class="fas fa-flag-checkered mr-2"></i> Testni yakunlash
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1">
+                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 p-8 h-full flex flex-col">
+                    
+                    <div class="flex justify-between items-center mb-8 pb-4 border-b border-slate-100 dark:border-slate-700">
+                        <span class="px-4 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg font-bold text-sm" id="progressText">
+                            Savol: 1 / {{ total_questions }}
+                        </span>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest" id="categoryText">MUTAXASSISLIK</span>
+                    </div>
+
+                    <div id="questionsContainer" class="flex-grow">
+                        {% for question in questions %}
+                        <div class="question-slide {% if not forloop.first %}hidden{% endif %}" data-index="{{ forloop.counter }}" data-order="{{ question.order }}">
+                            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-8 leading-relaxed">
+                                {{ question.text|safe }}
+                            </h3>
+                            
+                            {% if question.image %}
+                                <div class="flex justify-center mb-8">
+                                    <img src="{{ question.image.url }}" alt="Question image" class="max-h-80 object-contain rounded-xl border border-slate-100 dark:border-slate-700 p-2">
+                                </div>
+                            {% endif %}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {% for answer in question.answers.all %}
+                                <label class="flex items-center p-5 border-2 border-slate-100 dark:border-slate-700 rounded-2xl cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-600 transition-all option-label">
+                                    <input type="radio" name="q_{{ question.id }}" value="{{ answer.id }}" class="w-5 h-5 text-indigo-600 border-slate-300 focus:ring-indigo-500 answer-radio" data-qindex="{{ forloop.parentloop.counter }}">
+                                    <div class="ml-4 flex items-center">
+                                        <span class="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-500 mr-3 text-sm">
+                                            {% if forloop.counter == 1 %}A{% elif forloop.counter == 2 %}B{% elif forloop.counter == 3 %}C{% else %}D{% endif %}
+                                        </span>
+                                        <span class="text-slate-700 dark:text-slate-300">{{ answer.text|safe }}</span>
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="flex justify-between items-center mt-12 pt-6 border-t border-slate-100 dark:border-slate-700">
+                        <button type="button" id="prevBtn" class="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold rounded-xl hidden hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                            &larr; Orqaga
+                        </button>
+                        <button type="button" id="nextBtn" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl ml-auto transition-colors">
+                            Keyingisi &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const total = {{ total_questions }};
+    let current = 1;
+    
+    // TIMER LOGIC
+    let timeLeft = {{ test.time_limit|default:120 }} * 60; // in seconds
+    const timerDisplay = document.getElementById('timerDisplay');
+    
+    function updateTimer() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft <= 300) { // last 5 minutes red
+            timerDisplay.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+            timerDisplay.classList.add('text-rose-600', 'animate-pulse');
+        }
+        
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("Vaqt tugadi! Test avtomatik tarzda yakunlanmoqda.");
+            document.getElementById('testForm').submit();
+        }
+        timeLeft--;
+    }
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // NAVIGATION LOGIC
+    const slides = document.querySelectorAll('.question-slide');
+    const gridBtns = document.querySelectorAll('.grid-btn');
+    const radios = document.querySelectorAll('.answer-radio');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressText = document.getElementById('progressText');
+    const categoryText = document.getElementById('categoryText');
+    
+    function showSlide(n) {
+        slides.forEach(s => s.classList.add('hidden'));
+        gridBtns.forEach(b => {
+            b.classList.remove('ring-2', 'ring-indigo-500', 'ring-offset-2', 'dark:ring-offset-slate-800');
+        });
+        
+        const targetSlide = document.querySelector(`.question-slide[data-index="${n}"]`);
+        targetSlide.classList.remove('hidden');
+        
+        const targetBtn = document.querySelector(`.grid-btn[data-grid-target="${n}"]`);
+        if(targetBtn) targetBtn.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-2', 'dark:ring-offset-slate-800');
+        
+        progressText.textContent = `Savol: ${n} / ${total}`;
+        
+        // Update Category Text based on order
+        const order = parseInt(targetSlide.getAttribute('data-order'));
+        if (order <= 35) categoryText.textContent = "MUTAXASSISLIK";
+        else if (order <= 40) categoryText.textContent = "KASBIY STANDART";
+        else categoryText.textContent = "PEDAGOGIK MAHORAT";
+        
+        if (n === 1) prevBtn.classList.add('hidden');
+        else prevBtn.classList.remove('hidden');
+        
+        if (n === total) nextBtn.classList.add('hidden');
+        else nextBtn.classList.remove('hidden');
+        
+        current = n;
+    }
+    
+    nextBtn.addEventListener('click', () => { if (current < total) showSlide(current + 1); });
+    prevBtn.addEventListener('click', () => { if (current > 1) showSlide(current - 1); });
+    
+    gridBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            showSlide(parseInt(this.getAttribute('data-grid-target')));
+        });
+    });
+    
+    radios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const qIdx = this.getAttribute('data-qindex');
+            const targetBtn = document.querySelector(`.grid-btn[data-grid-target="${qIdx}"]`);
+            if(targetBtn) {
+                targetBtn.classList.remove('border-slate-100', 'dark:border-slate-700', 'text-slate-500');
+                targetBtn.classList.add('bg-indigo-500', 'text-white', 'border-indigo-500');
+            }
+            
+            const slide = document.querySelector(`.question-slide[data-index="${qIdx}"]`);
+            slide.querySelectorAll('.option-label').forEach(lbl => {
+                lbl.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-900/20');
+                lbl.classList.add('border-slate-100', 'dark:border-slate-700');
+            });
+            this.closest('label').classList.remove('border-slate-100', 'dark:border-slate-700');
+            this.closest('label').classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-900/20');
+        });
+    });
+});
+
+function confirmSubmit() {
+    if(confirm("Testni yakunlab, natijalarni yubormoqchimisiz?")) {
+        document.getElementById('testForm').submit();
+    }
+}
+</script>
+{% endblock %}

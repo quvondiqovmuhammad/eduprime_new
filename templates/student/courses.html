@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fanlar va Yo'nalishlar | EduPrime{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+        <h1 class="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">O'quv Yo'nalishlari</h1>
+        <p class="text-lg text-slate-600 dark:text-slate-400">O'zingizga kerakli fanni tanlang va mavjud testlar bilan tanishing.</p>
+    </div>
+
+    {% if subjects %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for subject in subjects %}
+            <a href="{% url 'subject_tests' subject.code %}" class="group block bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-xl hover:border-indigo-500 dark:hover:border-indigo-500 transition-all duration-300">
+                <div class="w-14 h-14 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-book-reader"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{{ subject.name }}</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">{{ subject.test_count }} ta faol test</p>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-20 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700">
+            <p class="text-slate-500 dark:text-slate-400">Hozircha o'quv yo'nalishlari mavjud emas.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
