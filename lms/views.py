@@ -3,10 +3,14 @@ import uuid
 
 from django.shortcuts import render, redirect, get_object_or_404, reverse
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.contrib import messages
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.http import HttpResponse
 from django.db import transaction
+from django.db.models import Avg, Count
+import json
 from .models import Test, Question, Answer, TestResult, StudentAnswer, TestPurchase
 from .decorators import teacher_required
 from .utils_pdf import render_to_pdf
@@ -309,9 +313,39 @@ def student_dashboard_view(request):
     # Student's past results
     past_results = TestResult.objects.filter(student=request.user, completed_at__isnull=False).order_by('-completed_at')
     
+    # Analytics Calculations
+    total_tests = past_results.count()
+    avg_score = past_results.aggregate(avg=Avg('percentage'))['avg'] or 0.0
+    
+    # Best Subject Calculation
+    # Note: subject is stored on the CustomUser (author), so we group by test__author__subject
+    subject_stats = past_results.values('test__author__subject').annotate(
+        avg=Avg('percentage')
+    ).order_by('-avg').first()
+    
+    if subject_stats and subject_stats['test__author__subject']:
+        from users.models import CustomUser
+        subject_choices = dict(CustomUser.SUBJECT_CHOICES)
+        best_subject_name = subject_choices.get(subject_stats['test__author__subject'], subject_stats['test__author__subject'])
+        best_subject_avg = subject_stats['avg']
+    else:
+        best_subject_name = None
+        best_subject_avg = 0.0
+
+    # Chart Data Calculation (Last 10 chronologically)
+    last_10 = past_results[:10][::-1] # Get last 10 and reverse to oldest-to-newest
+    chart_data = json.dumps([r.percentage for r in last_10])
+    chart_labels = json.dumps([f"T{i+1}" for i in range(len(last_10))])
+    
     context = {
         'available_tests': available_tests,
         'past_results': past_results,
+        'total_tests': total_tests,
+        'avg_score': avg_score,
+        'best_subject_name': best_subject_name,
+        'best_subject_avg': best_subject_avg,
+        'chart_data': chart_data,
+        'chart_labels': chart_labels,
     }
     return render(request, 'student/dashboard.html', context)
 
@@ -336,6 +370,7 @@ def buy_test_view(request, test_id):
                 # Log transaction
                 Transaction.objects.create(
                     wallet=wallet,
+                    sender=request.user,
                     amount=test.price,
                     transaction_type='purchase',
                     description=f"'{test.title}' testi xarid qilindi"
@@ -362,9 +397,10 @@ def buy_test_view(request, test_id):
 
 
 @login_required
+@never_cache
 def student_take_test_view(request, test_id):
     test = get_object_or_404(Test, id=test_id, status='active')
-    
+        
     # Check if the test requires purchase and user hasn't bought it
     if test.price > 0 and not TestPurchase.objects.filter(student=request.user, test=test).exists():
         return redirect('lms:buy_test', test_id=test.id)
@@ -451,19 +487,13 @@ def student_test_result_view(request, result_id):
     subject_choices = dict(CustomUser.SUBJECT_CHOICES)
     subject_name = subject_choices.get(test.author.subject, test.author.subject)
     
-    # Convert YouTube link to embed URL with strict restrictions
+    # Build YouTube embed URL
     embed_url = None
     if test.youtube_link:
-        # Robustly extract the 11-character YouTube video ID using Regex
-        yt_match = re.search(r'(?:youtu\.be/|youtube\.com/(?:embed/|v/|shorts/|watch\?v=|watch\?.+&v=))([\w-]{11})', test.youtube_link)
-        
-        if yt_match:
-            video_id = yt_match.group(1)
-            # Rebuild a perfectly clean embed URL with our strict parameters
-            embed_url = f"https://www.youtube.com/embed/{video_id}?rel=0&modestbranding=1&controls=1&fs=0&disablekb=1"
-        else:
-            # Fallback if it's not a recognized YouTube URL
-            embed_url = test.youtube_link
+        match = re.search(r'(?:v=|/)([0-9A-Za-z_-]{11}).*', test.youtube_link)
+        if match:
+            video_id = match.group(1)
+            embed_url = f"https://www.youtube-nocookie.com/embed/{video_id}?controls=0&enablejsapi=1&origin=http://127.0.0.1:8000&rel=0"
     
     # Debug: print analysis results count
     print(f"DEBUG: Analysis results count: {len(analysis_results)}")

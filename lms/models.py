@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from cloudinary.models import CloudinaryField
 
 
 class Test(models.Model):
@@ -99,3 +100,71 @@ class TestPurchase(models.Model):
 
     def __str__(self):
         return f"{self.student.username} bought {self.test.title}"
+
+
+class Lesson(models.Model):
+    """
+    Optional lesson video linked to a Test.
+    The video is stored and streamed via Cloudinary.
+    Upload videos through Django admin or a teacher upload view.
+    """
+    test = models.OneToOneField(
+        Test,
+        on_delete=models.CASCADE,
+        related_name='lesson',
+        verbose_name="Bog'liq test",
+    )
+    title = models.CharField(max_length=255, verbose_name="Dars nomi")
+
+    # CloudinaryField stores the Cloudinary public_id.
+    # Use resource_type='video' so Cloudinary transcodes and streams it
+    # via HLS/DASH for adaptive bitrate delivery.
+    video = CloudinaryField(
+        'video',
+        resource_type='video',
+        blank=True,
+        null=True,
+        help_text="MP4 yoki MOV formatida yuklang. Cloudinary avtomatik HLS ga o'giradi.",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Dars videosi"
+        verbose_name_plural = "Dars videolari"
+
+    def __str__(self):
+        return f"{self.test.title} — {self.title}"
+
+    def get_hls_url(self):
+        """
+        Return a Cloudinary adaptive HLS (.m3u8) URL for smooth,
+        quality-adaptive streaming. Requires Cloudinary to have
+        processed the video (happens automatically on first access).
+
+        Transformations applied:
+          - streaming_profile: full_hd  → generates 360p/480p/720p/1080p renditions
+          - format: m3u8                → HLS manifest
+          - quality: auto               → Cloudinary picks the best quality/bitrate
+        """
+        if not self.video:
+            return None
+        import cloudinary.utils
+        public_id = str(self.video)  # CloudinaryField stores the public_id as string
+        # Strip any extension Cloudinary may have appended
+        if '.' in public_id.split('/')[-1]:
+            public_id = public_id.rsplit('.', 1)[0]
+        url, _ = cloudinary.utils.cloudinary_url(
+            public_id,
+            resource_type='video',
+            format='m3u8',
+            streaming_profile='full_hd',
+            quality='auto',
+        )
+        return url
+
+    def get_video_url(self):
+        """Return the plain Cloudinary MP4 URL (fallback for non-HLS browsers)."""
+        if self.video:
+            return self.video.url
+        return None

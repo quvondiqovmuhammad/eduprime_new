@@ -1,0 +1,418 @@
+{% extends 'superadmin/base.html' %}
+{% block title %}Foydalanuvchini tahrirlash | EduPrime Superadmin{% endblock %}
+
+{% block superadmin_content %}
+<style>
+    .form-label {
+        display: block; font-size: 0.75rem; font-weight: 700;
+        color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+    }
+    .form-input {
+        width: 100%; padding: 10px 14px; border-radius: 12px;
+        border: 1.5px solid #e2e8f0; background: #f8fafc;
+        font-size: 0.9rem; font-weight: 500; color: #334155;
+        transition: border-color 0.15s, box-shadow 0.15s; outline: none;
+    }
+    .form-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+    .dark .form-input { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    .dark .form-input:focus { border-color: #818cf8; }
+    .form-readonly {
+        width: 100%; padding: 10px 14px; border-radius: 12px;
+        border: 1.5px solid #e2e8f0; background: #f1f5f9; color: #94a3b8;
+        font-size: 0.9rem; font-weight: 500;
+    }
+    .dark .form-readonly { background: #0f172a; border-color: #1e293b; color: #475569; }
+
+    /* Custom toggle switch */
+    .toggle-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid #e2e8f0; background: #f8fafc; transition: border-color 0.15s; }
+    .dark .toggle-row { background: #1e293b; border-color: #334155; }
+    .toggle-row:has(input:checked) { border-color: #6366f1; background: #f0f0ff; }
+    .dark .toggle-row:has(input:checked) { background: rgba(99,102,241,0.08); border-color: #4f46e5; }
+    .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; margin-top: 2px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background 0.2s; }
+    .toggle-switch input:checked + .toggle-track { background: #6366f1; }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s; pointer-events: none; }
+    .toggle-switch input:checked + .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+    /* Danger toggle (red) */
+    .toggle-danger input:checked + .toggle-track { background: #22c55e; }
+    .toggle-danger-off input:not(:checked) + .toggle-track { background: #ef4444; }
+
+    .form-section-title { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; margin-bottom: 14px; }
+    .form-section { padding-top: 22px; margin-top: 22px; border-top: 1.5px dashed #e2e8f0; }
+    .dark .form-section { border-top-color: #1e293b; }
+    
+    /* Password strength bar */
+    .pwd-bar { height: 4px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 8px; }
+    .pwd-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.3s, background 0.3s; }
+</style>
+
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-400 mb-6">
+        <a href="{% url 'superadmin_users_list' %}" class="hover:text-indigo-600 font-medium transition-colors">Foydalanuvchilar</a>
+        <i class="fas fa-chevron-right text-xs"></i>
+        <span class="text-slate-700 dark:text-slate-200 font-bold">Tahrirlash</span>
+    </div>
+
+    <!-- Page Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-black text-white
+                {% if target_user.user_type == 'superadmin' %}bg-amber-500
+                {% elif target_user.user_type == 'admin' %}bg-indigo-600
+                {% elif target_user.user_type == 'teacher' %}bg-purple-600
+                {% elif target_user.user_type == 'finance' %}bg-emerald-600
+                {% else %}bg-blue-500{% endif %}">
+                {{ target_user.first_name|first|upper|default:target_user.username|first|upper }}
+            </div>
+            <div>
+                <h1 class="text-xl font-black text-slate-900 dark:text-white">{{ target_user.get_full_name|default:target_user.username }}</h1>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                    <span class="text-xs text-slate-400">ID: {{ target_user.unique_id|default:target_user.id }} · @{{ target_user.username }}</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold
+                        {% if target_user.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-600{% endif %}">
+                        <i class="fas {% if target_user.is_active %}fa-check-circle{% else %}fa-ban{% endif %}"></i>
+                        {% if target_user.is_active %}Faol{% else %}Bloklangan{% endif %}
+                    </span>
+                    {% if target_user.is_staff %}<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700"><i class="fas fa-shield-alt"></i> Staff</span>{% endif %}
+                    {% if target_user.is_superuser %}<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700"><i class="fas fa-crown"></i> Superuser</span>{% endif %}
+                </div>
+            </div>
+        </div>
+        <a href="{% url 'superadmin_user_delete' target_user.id %}"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 border border-red-200 dark:border-red-800 text-sm font-bold hover:bg-red-100 transition-colors">
+            <i class="fas fa-trash-alt"></i> O'chirish
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    {% for message in messages %}
+    <div class="mb-4 px-4 py-3 rounded-xl text-sm font-medium
+        {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+        {% else %}bg-red-50 text-red-700 border border-red-200{% endif %}">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-2"></i>{{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Form Card -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-8 max-w-2xl">
+        <form method="POST" id="editUserForm">
+            {% csrf_token %}
+
+            <!-- ══════════════════════════════════════════════════
+                 SECTION 1 — Personal Information
+            ══════════════════════════════════════════════════ -->
+            <p class="form-section-title">1. Shaxsiy ma'lumotlar</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+                <div>
+                    <label class="form-label" for="first_name">Ism</label>
+                    <input type="text" id="first_name" name="first_name" class="form-input"
+                        value="{{ target_user.first_name }}" placeholder="Ism">
+                </div>
+                <div>
+                    <label class="form-label" for="last_name">Familiya</label>
+                    <input type="text" id="last_name" name="last_name" class="form-input"
+                        value="{{ target_user.last_name }}" placeholder="Familiya">
+                </div>
+            </div>
+            <div class="mb-5">
+                <label class="form-label" for="email">Email manzili</label>
+                <input type="email" id="email" name="email" class="form-input"
+                    value="{{ target_user.email }}" placeholder="email@misol.com">
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 SECTION 2 — Role & Subject
+            ══════════════════════════════════════════════════ -->
+            <div class="form-section">
+                <p class="form-section-title">2. Rol va mutaxassislik</p>
+                <div class="mb-5">
+                    <label class="form-label" for="user_type">Foydalanuvchi turi (Rol)</label>
+                    <select id="user_type" name="user_type" class="form-input" onchange="toggleSubjectField(this.value)">
+                        {% for value, display in user_type_choices %}
+                        {% if value == 'superadmin' and target_user.user_type != 'superadmin' %}
+                        {# Superadmin option: visible but disabled for non-superadmin users #}
+                        <option value="{{ value }}" disabled class="text-slate-400">{{ display }} — (Taqiqlangan)</option>
+                        {% else %}
+                        <option value="{{ value }}" {% if target_user.user_type == value %}selected{% endif %}>{{ display }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    {% if target_user.user_type != 'superadmin' %}
+                    <p class="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                        <i class="fas fa-lock mr-1"></i> Superadmin roli bu yerda tayinlanishi mumkin emas.
+                    </p>
+                    {% endif %}
+                </div>
+                <div id="subject_field" class="mb-2" style="display: {% if target_user.user_type == 'teacher' %}block{% else %}none{% endif %};">
+                    <label class="form-label" for="subject"><i class="fas fa-book text-purple-400 mr-1"></i> Mutaxassislik (Fan)</label>
+                    <select id="subject" name="subject" class="form-input">
+                        <option value="">— Fanni tanlang —</option>
+                        {% for value, display in subject_choices %}
+                        <option value="{{ value }}" {% if target_user.subject == value %}selected{% endif %}>{{ display }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="mt-1.5 text-xs text-slate-400"><i class="fas fa-info-circle mr-1"></i> Faqat Ustoz rolidagi foydalanuvchilar uchun.</p>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 SECTION 3 — Permissions
+            ══════════════════════════════════════════════════ -->
+            <div class="form-section">
+                <p class="form-section-title">3. Tizim ruxsatlari (Permissions)</p>
+                <div class="space-y-3">
+
+                    <!-- is_active -->
+                    <label class="toggle-row cursor-pointer" for="is_active">
+                        <div class="toggle-switch toggle-danger">
+                            <input type="checkbox" id="is_active" name="is_active" {% if target_user.is_active %}checked{% endif %}>
+                            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Faol hisob <span class="text-xs font-normal text-slate-400 ml-1">(is_active)</span></p>
+                            <p class="text-xs text-slate-500 mt-0.5">O'chirilsa, foydalanuvchi tizimga kira olmaydi.</p>
+                        </div>
+                        <span class="text-xs font-bold px-2 py-1 rounded-lg {% if target_user.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-600{% endif %}" id="active_badge">
+                            {% if target_user.is_active %}Yoqilgan{% else %}O'chirilgan{% endif %}
+                        </span>
+                    </label>
+
+                    <!-- is_staff -->
+                    <label class="toggle-row cursor-pointer" for="is_staff">
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="is_staff" name="is_staff" {% if target_user.is_staff %}checked{% endif %}>
+                            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Staff huquqi <span class="text-xs font-normal text-slate-400 ml-1">(is_staff)</span></p>
+                            <p class="text-xs text-slate-500 mt-0.5">Django admin paneliga kirish huquqini beradi.</p>
+                        </div>
+                        <span class="text-xs font-bold px-2 py-1 rounded-lg {% if target_user.is_staff %}bg-indigo-100 text-indigo-700{% else %}bg-slate-100 text-slate-500{% endif %}" id="staff_badge">
+                            {% if target_user.is_staff %}Yoqilgan{% else %}O'chirilgan{% endif %}
+                        </span>
+                    </label>
+
+                    <!-- is_superuser — only visible when editing the superadmin themselves -->
+                    {% if target_user.user_type == 'superadmin' %}
+                    <label class="toggle-row cursor-pointer" for="is_superuser">
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="is_superuser" name="is_superuser" {% if target_user.is_superuser %}checked{% endif %}>
+                            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Superuser huquqi <span class="text-xs font-normal text-slate-400 ml-1">(is_superuser)</span></p>
+                            <p class="text-xs text-slate-500 mt-0.5"><i class="fas fa-exclamation-triangle text-amber-500 mr-1"></i>Barcha huquqlarni avtomatik beradi. Ehtiyotkorlik bilan foydalaning.</p>
+                        </div>
+                        <span class="text-xs font-bold px-2 py-1 rounded-lg {% if target_user.is_superuser %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-500{% endif %}" id="superuser_badge">
+                            {% if target_user.is_superuser %}Yoqilgan{% else %}O'chirilgan{% endif %}
+                        </span>
+                    </label>
+                    {% else %}
+                    <div class="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40">
+                        <i class="fas fa-lock text-slate-400 text-sm"></i>
+                        <p class="text-xs text-slate-400 font-medium">
+                            <strong class="text-slate-500">is_superuser</strong> — bu huquq faqat mavjud Superadmin uchun ko'rinadi.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 SECTION 4 — Password Reset
+            ══════════════════════════════════════════════════ -->
+            <div class="form-section">
+                <p class="form-section-title">4. Parol o'zgartirish (ixtiyoriy)</p>
+                <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 mb-4">
+                    <p class="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                        <i class="fas fa-key"></i>
+                        Yangi parol o'rnatish uchun quyidagi maydonni to'ldiring. Bo'sh qoldirsangiz, hozirgi parol o'zgarmaydi.
+                    </p>
+                </div>
+                <div>
+                    <label class="form-label" for="new_password">Yangi parol</label>
+                    <div class="relative">
+                        <input type="password" id="new_password" name="new_password" class="form-input pr-12"
+                            placeholder="Yangi parolni kiriting (ixtiyoriy)" autocomplete="new-password"
+                            oninput="checkPasswordStrength(this.value)">
+                        <button type="button" onclick="togglePwdVisibility()"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                            <i class="fas fa-eye" id="pwd_eye"></i>
+                        </button>
+                    </div>
+                    <!-- Strength bar -->
+                    <div class="pwd-bar mt-2"><div class="pwd-fill" id="pwd_fill"></div></div>
+                    <p class="text-xs text-slate-400 mt-1.5" id="pwd_hint">Kamida 8 ta belgi, raqam va harflar aralashtirilgan bo'lishi tavsiya etiladi.</p>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 SECTION 5 — Read-only info
+            ══════════════════════════════════════════════════ -->
+            <div class="form-section">
+                <p class="form-section-title">5. O'zgarmas ma'lumotlar</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div><label class="form-label">Username</label><p class="form-readonly">@{{ target_user.username }}</p></div>
+                    <div><label class="form-label">Unikal ID</label><p class="form-readonly">{{ target_user.unique_id|default:"—" }}</p></div>
+                    <div><label class="form-label">Ro'yxatdan o'tgan</label><p class="form-readonly">{{ target_user.date_joined|date:"d.m.Y" }}</p></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-end gap-3 pt-6 mt-2 border-t border-slate-100 dark:border-slate-700">
+                <a href="{% url 'superadmin_users_list' %}"
+                    class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 transition-colors">
+                    Bekor qilish
+                </a>
+                <button type="submit"
+                    class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-500/25 flex items-center gap-2">
+                    <i class="fas fa-save"></i> O'zgarishlarni saqlash
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         WALLET MANAGEMENT FORM (Only for Student/Teacher)
+    ══════════════════════════════════════════════════ -->
+    {% if target_user.user_type == 'student' or target_user.user_type == 'teacher' %}
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-8 max-w-2xl mt-6 mb-10">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-black text-slate-900 dark:text-white">Balansni Boshqarish</h2>
+                <p class="text-xs font-medium text-slate-500 mt-0.5">Foydalanuvchining hamyon balansini to'g'ridan-to'g'ri o'zgartirish</p>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 mb-6 flex justify-between items-center">
+            <span class="text-sm font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Joriy balans:</span>
+            <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                {% with bal=target_user.wallet.balance|default:0 %}
+                {{ bal|floatformat:0 }} <span class="text-sm font-bold">UZS</span>
+                {% endwith %}
+            </span>
+        </div>
+
+        <form method="POST" action="{% url 'superadmin_manage_balance' target_user.id %}">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+                <!-- Amount -->
+                <div>
+                    <label class="form-label" for="amount">Miqdor (UZS)</label>
+                    <div class="relative">
+                        <input type="number" id="amount" name="amount" class="form-input font-mono font-bold text-lg"
+                            placeholder="0" min="1" step="1" required>
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">UZS</span>
+                    </div>
+                </div>
+
+                <!-- Action Dropdown -->
+                <div>
+                    <label class="form-label" for="action">Amal</label>
+                    <select id="action" name="action" class="form-input font-bold" required>
+                        <option value="add">➕ Kirim qilish (Qo'shish)</option>
+                        <option value="subtract">➖ Yechib olish (Ayirish)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                    class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-500/25 flex items-center gap-2">
+                    <i class="fas fa-sync-alt"></i> Balansni yangilash
+                </button>
+            </div>
+        </form>
+    </div>
+{% endif %}
+
+<script>
+    // ── Show/hide Subject field ────────────────────────────────────────
+    function toggleSubjectField(userType) {
+        document.getElementById('subject_field').style.display = (userType === 'teacher') ? 'block' : 'none';
+    }
+
+    // ── Live badge update for toggles ─────────────────────────────────
+    function syncBadge(checkboxId, badgeId, onText, offText, onClass, offClass) {
+        const cb    = document.getElementById(checkboxId);
+        const badge = document.getElementById(badgeId);
+        if (!cb || !badge) return;
+        cb.addEventListener('change', function () {
+            badge.textContent = this.checked ? onText : offText;
+            badge.className = 'text-xs font-bold px-2 py-1 rounded-lg ' + (this.checked ? onClass : offClass);
+        });
+    }
+    syncBadge('is_active',    'active_badge',    'Yoqilgan', "O'chirilgan", 'bg-emerald-100 text-emerald-700', 'bg-red-100 text-red-600');
+    syncBadge('is_staff',     'staff_badge',     'Yoqilgan', "O'chirilgan", 'bg-indigo-100 text-indigo-700',  'bg-slate-100 text-slate-500');
+    syncBadge('is_superuser', 'superuser_badge', 'Yoqilgan', "O'chirilgan", 'bg-amber-100 text-amber-700',   'bg-slate-100 text-slate-500');
+
+    // ── Password visibility toggle ────────────────────────────────────
+    function togglePwdVisibility() {
+        const input = document.getElementById('new_password');
+        const eye   = document.getElementById('pwd_eye');
+        const isHidden = input.type === 'password';
+        input.type  = isHidden ? 'text' : 'password';
+        eye.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
+    }
+
+    // ── Password strength checker ─────────────────────────────────────
+    function checkPasswordStrength(pwd) {
+        const fill = document.getElementById('pwd_fill');
+        const hint = document.getElementById('pwd_hint');
+        if (!pwd) {
+            fill.style.width = '0%'; fill.style.background = '';
+            hint.textContent = 'Kamida 8 ta belgi, raqam va harflar aralashtirilgan bo\'lishi tavsiya etiladi.';
+            return;
+        }
+        let score = 0;
+        if (pwd.length >= 8)  score++;
+        if (/[A-Z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd)) score++;
+        if (/[^A-Za-z0-9]/.test(pwd)) score++;
+        const levels = [
+            { w: '25%', bg: '#ef4444', label: 'Juda zaif' },
+            { w: '50%', bg: '#f97316', label: 'Zaif' },
+            { w: '75%', bg: '#eab308', label: 'O\'rtacha' },
+            { w: '100%',bg: '#22c55e', label: 'Kuchli ✓'  },
+        ];
+        const lvl = levels[score - 1] || levels[0];
+        fill.style.width      = lvl.w;
+        fill.style.background = lvl.bg;
+        hint.textContent      = 'Parol kuchi: ' + lvl.label;
+    }
+
+    // ── Form submit validation (teacher needs subject) ────────────────
+    document.getElementById('editUserForm').addEventListener('submit', function (e) {
+        const userType = document.getElementById('user_type').value;
+        const subject  = document.getElementById('subject').value;
+        if (userType === 'teacher' && !subject) {
+            e.preventDefault();
+            let errBox = document.getElementById('subject_error');
+            if (!errBox) {
+                errBox = document.createElement('p');
+                errBox.id = 'subject_error';
+                errBox.style.cssText = 'margin-top:6px;font-size:0.8rem;font-weight:700;color:#ef4444;display:flex;align-items:center;gap:6px;';
+                document.getElementById('subject_field').appendChild(errBox);
+            }
+            errBox.innerHTML = '<i class="fas fa-exclamation-circle"></i> Iltimos, Ustoz uchun fanni tanlang!';
+            document.getElementById('subject').style.borderColor = '#ef4444';
+            document.getElementById('subject').style.boxShadow  = '0 0 0 3px rgba(239,68,68,0.15)';
+            document.getElementById('subject_field').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+    document.getElementById('subject').addEventListener('change', function () {
+        this.style.borderColor = '';
+        this.style.boxShadow   = '';
+        const e = document.getElementById('subject_error');
+        if (e) e.remove();
+    });
+</script>
+{% endblock %}

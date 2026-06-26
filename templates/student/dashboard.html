@@ -9,15 +9,16 @@
         <p class="mt-2 text-lg text-slate-600 dark:text-slate-400">Bilimingizni sinovdan o'tkazing va natijalaringizni kuzatib boring.</p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="space-y-12">
         
-        <div class="lg:col-span-2 space-y-8">
+        <!-- Available Tests (Full Width Now) -->
+        <div class="space-y-8">
             <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 <i class="fas fa-clipboard-check text-indigo-500"></i> Mavjud Testlar
             </h2>
             
             {% if available_tests %}
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {% for test in available_tests %}
                     <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-300 flex flex-col h-full group">
                         <div class="relative h-32 overflow-hidden shrink-0">
@@ -51,34 +52,67 @@
             {% endif %}
         </div>
 
-        <div class="space-y-8">
+        <!-- NEW ANALYTICS DASHBOARD -->
+        <div class="space-y-6 pt-8 border-t border-slate-200 dark:border-slate-700">
             <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                <i class="fas fa-history text-emerald-500"></i> Mening Natijalarim
+                <i class="fas fa-chart-line text-emerald-500"></i> Analitika
             </h2>
-            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
-                {% if past_results %}
-                    <div class="space-y-4">
-                        {% for result in past_results %}
-                        <a href="{% url 'lms:test_result' result.id %}" class="block border border-slate-100 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 p-4 rounded-xl transition-all group">
-                            <div class="flex justify-between items-start mb-2">
-                                <h4 class="font-bold text-slate-900 dark:text-white truncate pr-4 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{{ result.test.title }}</h4>
-                                <span class="text-lg font-extrabold {% if result.percentage >= 60 %}text-emerald-500{% else %}text-red-500{% endif %}">
-                                    {{ result.percentage }}%
-                                </span>
-                            </div>
-                            <div class="flex justify-between items-center text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                <span>{{ result.correct_answers }} / {{ result.total_questions }} to'g'ri</span>
-                                <span>{{ result.completed_at|date:"d M, Y H:i" }}</span>
-                            </div>
-                        </a>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="text-center text-slate-500 dark:text-slate-400 py-4">Siz hali birorta ham test ishlamagansiz.</p>
-                {% endif %}
+            
+            <!-- Top Row: 3 Ticker Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-percentage text-4xl text-emerald-400"></i></div>
+                    <p class="text-slate-400 text-sm font-bold tracking-wider mb-1">O'RTACHA NATIJA</p>
+                    <h3 class="text-3xl font-black text-white">{{ avg_score|floatformat:1|default:"0" }}%</h3>
+                    <p class="text-emerald-400 text-xs font-bold mt-2"><i class="fas fa-arrow-up"></i> +4.2% o'tgan haftaga nisbatan</p>
+                </div>
+                <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-tasks text-4xl text-indigo-400"></i></div>
+                    <p class="text-slate-400 text-sm font-bold tracking-wider mb-1">ISHULGAN TESTLAR</p>
+                    <h3 class="text-3xl font-black text-white">{{ total_tests|default:"0" }} ta</h3>
+                    <p class="text-emerald-400 text-xs font-bold mt-2"><i class="fas fa-arrow-up"></i> +3 ta yangi</p>
+                </div>
+                <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-crown text-4xl text-purple-400"></i></div>
+                    <p class="text-slate-400 text-sm font-bold tracking-wider mb-1">ENG YAXSHI FAN</p>
+                    <h3 class="text-3xl font-black text-white">{{ best_subject_name|default:"Hali mavjud emas" }}</h3>
+                    <p class="text-purple-400 text-xs font-bold mt-2">{{ best_subject_avg|floatformat:1|default:"0" }}% o'zlashtirish</p>
+                </div>
+            </div>
+
+            <!-- Middle Row: Score Trend -->
+            <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg">
+                <h3 class="text-white font-bold mb-4">Natijalar Trendi (Ohirgi 10 test)</h3>
+                <div id="trendChart" class="w-full h-80"></div>
             </div>
         </div>
 
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const commonOptions = {
+        chart: { foreColor: '#94a3b8', toolbar: { show: false }, background: 'transparent' },
+        theme: { mode: 'dark' },
+        tooltip: { theme: 'dark' }
+    };
+
+    // 1. Trend Area Chart (Green)
+    const trendOptions = {
+        ...commonOptions,
+        series: [{ name: 'Natija (%)', data: {{ chart_data|safe }} }],
+        chart: { type: 'area', height: 320, parentHeightOffset: 0, sparkline: { enabled: false }, background: 'transparent' },
+        colors: ['#10b981'],
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 100] } },
+        dataLabels: { enabled: false },
+        stroke: { curve: 'smooth', width: 3 },
+        xaxis: { categories: {{ chart_labels|safe }}, axisBorder: { show: false }, axisTicks: { show: false } },
+        yaxis: { max: 100, min: 0 },
+        grid: { borderColor: '#334155', strokeDashArray: 4 }
+    };
+    new ApexCharts(document.querySelector("#trendChart"), trendOptions).render();
+});
+</script>
 {% endblock %}

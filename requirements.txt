@@ -6,10 +6,12 @@ asn1crypto==1.5.1
 certifi==2026.5.20
 cffi==2.0.0
 charset-normalizer==3.4.7
+cloudinary==1.44.2
 cryptography==49.0.0
 cssselect2==0.9.0
 distro==1.9.0
 Django==6.0.6
+django-cloudinary-storage==0.3.0
 djangorestframework==3.17.1
 google-ai-generativelanguage==0.6.15
 google-api-core==2.31.0

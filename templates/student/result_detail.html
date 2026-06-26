@@ -12,6 +12,61 @@
         background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
                           linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
     }
+
+    /* ── THEATER MODE — Modal Overlay layout ── */
+    .theater-mode {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        width: 85vw !important;
+        max-width: 1200px !important;
+        height: 80vh !important;
+        z-index: 999999 !important;
+        background-color: #000 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.8) !important; 
+        border-radius: 12px !important;
+        overflow: hidden !important;
+    }
+
+    .theater-mode #videoAspectWrapper {
+        height: calc(100% - 70px) !important; /* Adjust if control bar height is different */
+        padding-top: 0 !important;
+        position: relative !important;
+        border-radius: 0 !important;
+    }
+    
+    .theater-mode #youtubePlayer {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    .theater-mode #youtubePlayer iframe {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+    }
+
+    .theater-mode #videoControls {
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        z-index: 9999999 !important;
+        margin: 0 !important;
+        background: rgba(15, 23, 42, 0.92) !important;
+        border-radius: 0 !important;
+    }
+    
+    .theater-mode #pauseOverlay {
+        border-radius: 0 !important;
+    }
 </style>
 
 <div class="min-h-screen bg-slate-50 dark:bg-slate-900 bg-grid py-8 font-sans">
@@ -182,20 +237,23 @@
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                         <i class="fab fa-youtube text-red-500 text-lg"></i> Video Tahlil
                     </h3>
-                    <div class="relative w-full overflow-hidden rounded-t-2xl shadow-md bg-black" style="padding-top: 42%;">
+                    <!-- videoPlayerCard is the fullscreen root -->
+                    <div id="videoPlayerCard">
+                    <div id="videoAspectWrapper" class="relative w-full aspect-video overflow-hidden rounded-xl bg-black shadow-md">
                         <div class="absolute inset-0 z-30 bg-transparent cursor-default" oncontextmenu="return false;"></div>
                         
-                        <div id="pauseOverlay" class="absolute inset-0 z-20 bg-slate-900/80 flex flex-col items-center justify-center transition-opacity duration-300">
+                        <div id="pauseOverlay" class="absolute inset-0 z-20 bg-slate-900/80 flex flex-col items-center justify-center transition-opacity duration-300 pointer-events-none">
                             <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-3 backdrop-blur-md border border-white/20">
                                 <i class="fas fa-pause text-2xl text-white"></i>
                             </div>
                             <span class="text-white font-bold tracking-widest uppercase text-xs sm:text-sm">Video to'xtatildi</span>
                         </div>
 
-                        <div id="youtubePlayer" class="absolute left-0 w-full z-10 pointer-events-none" style="top: -17%; height: 134%;"></div>
+                        <!-- Explicit iframe for the YouTube video -->
+                        <iframe id="youtubePlayer" src="{{ embed_url }}" class="absolute top-[-60px] left-0 w-full h-[calc(100%+120px)] pointer-events-auto" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
 
-                    <div class="px-4 py-4 sm:px-6 sm:py-5 bg-white dark:bg-slate-800 rounded-b-2xl border border-t-0 border-slate-200 dark:border-slate-700 flex items-center justify-between relative shadow-md">
+                    <div id="videoControls" class="px-4 py-4 sm:px-6 sm:py-5 bg-white dark:bg-slate-800 rounded-b-2xl border border-t-0 border-slate-200 dark:border-slate-700 flex items-center justify-between relative shadow-md">
                         
                         <div class="w-20 sm:w-24 flex items-center">
                             <span id="timeDisplay" class="text-[11px] sm:text-sm font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
@@ -217,12 +275,25 @@
                             </button>
                         </div>
 
-                        <div class="flex justify-end w-20 sm:w-24">
+                        <div class="flex justify-end items-center gap-2 w-28 sm:w-32">
                             <button onclick="changeSpeed()" id="speedBtn" class="px-3 py-1.5 rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition outline-none w-14 text-center">
                                 1.0x
                             </button>
+                            <button onclick="toggleFullscreen()" id="fullscreenBtn"
+                                class="w-9 h-9 rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition outline-none flex items-center justify-center"
+                                title="To'liq ekran">
+                                <!-- Expand icon (shown by default) -->
+                                <svg id="fsExpand" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                                </svg>
+                                <!-- Compress icon (shown when fullscreen) -->
+                                <svg id="fsCompress" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4m0 5H4m0 0l5-5M15 9h5m-5 0V4m0 5l5-5M9 15H4m5 0v5m0-5l-5 5m11-5h5m-5 0v5m0-5l5 5" />
+                                </svg>
+                            </button>
                         </div>
                     </div>
+                    </div><!-- end #videoPlayerCard -->
                 </div>
                 {% endif %}
             </div>
@@ -268,12 +339,12 @@
                     </div>
 
                     <div class="mb-8 pl-2 md:pl-14">
-                        <p class="text-lg text-slate-800 dark:text-slate-200 leading-relaxed font-medium mb-6 math-tex">
-                            {{ item.question.text|linebreaksbr }}
+                        <p class="text-lg text-slate-800 dark:text-slate-200 leading-relaxed font-medium mb-6 math-tex whitespace-pre-wrap">
+                            {{ item.question.text|safe }}
                         </p>
                         {% if item.question.image %}
-                            <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 inline-block">
-                                <img src="{{ item.question.image.url }}" alt="Savol rasmi" class="max-h-64 object-contain rounded-lg">
+                            <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 w-full flex justify-center">
+                                <img src="{{ item.question.image.url }}" alt="Savol rasmi" class="w-full max-w-3xl h-auto max-h-[500px] object-contain mx-auto rounded-lg shadow-sm mt-4">
                             </div>
                         {% endif %}
                     </div>
@@ -355,12 +426,8 @@ window.MathJax = {
         const videoUrl = "{{ test.youtube_link|default:'' }}";
         const videoId = extractVideoID(videoUrl);
         if (videoId) {
+            // Bind to the existing explicit iframe ID 'youtubePlayer'
             player = new YT.Player('youtubePlayer', {
-                videoId: videoId,
-                playerVars: {
-                    'autoplay': 0, 'playsinline': 1, 'controls': 0, 
-                    'disablekb': 1, 'fs': 0, 'rel': 0, 'modestbranding': 1, 'iv_load_policy': 3 
-                },
                 events: {
                     'onReady': onPlayerReady,
                     'onStateChange': onPlayerStateChange
@@ -439,5 +506,32 @@ window.MathJax = {
         var match = url.match(regExp);
         return (match && match[2].length == 11) ? match[2] : null;
     }
+
+    // ── Fullscreen toggle (Theater Mode Only) ───────────────────────────
+    function toggleFullscreen() {
+        const videoWrapper = document.getElementById('videoPlayerCard');
+        
+        // Exact user logic:
+        videoWrapper.classList.toggle('theater-mode');
+        
+        // Maintain UI state
+        const isFs = videoWrapper.classList.contains('theater-mode');
+        document.getElementById('fsExpand').classList.toggle('hidden', isFs);
+        document.getElementById('fsCompress').classList.toggle('hidden', !isFs);
+        document.body.style.overflow = isFs ? 'hidden' : '';
+    }
+
+    // Detect if the page was loaded from browser history (Back or Forward button)
+    window.addEventListener('pageshow', function(event) {
+        var historyTraversal = event.persisted || 
+                               (typeof window.performance != 'undefined' && 
+                                window.performance.navigation.type === 2);
+        if (historyTraversal) {
+            // User tried to go back or forward to this result page. 
+            // Kick them out immediately. 
+            window.location.replace("{% url 'subject_tests' test.author.subject %}");
+        }
+    });
 </script>
+
 {% endblock %}

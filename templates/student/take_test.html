@@ -98,13 +98,11 @@
                     <div id="questionsContainer" class="flex-grow">
                         {% for question in questions %}
                         <div class="question-slide {% if not forloop.first %}hidden{% endif %}" data-index="{{ forloop.counter }}" data-order="{{ question.order }}">
-                            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-8 leading-relaxed">
-                                {{ question.text|safe }}
-                            </h3>
+                            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-8 leading-relaxed whitespace-pre-wrap">{{ question.text|safe }}</h3>
                             
                             {% if question.image %}
                                 <div class="flex justify-center mb-8">
-                                    <img src="{{ question.image.url }}" alt="Question image" class="max-h-80 object-contain rounded-xl border border-slate-100 dark:border-slate-700 p-2">
+                                    <img src="{{ question.image.url }}" alt="Question image" class="w-full max-w-3xl h-auto max-h-[500px] object-contain mx-auto rounded-lg shadow-sm mt-4">
                                 </div>
                             {% endif %}
 
@@ -243,5 +241,22 @@ function confirmSubmit() {
         document.getElementById('testForm').submit();
     }
 }
+
+// 1. Lock the page so the user cannot accidentally leave via the Back button WHILE taking the test
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.pushState(null, null, location.href);
+};
+
+// 2. Prevent the page from being loaded from the bfcache (e.g., if they press Back from the Results page)
+window.addEventListener('pageshow', function(event) {
+    var historyTraversal = event.persisted || 
+                           (typeof window.performance != 'undefined' && 
+                            window.performance.navigation.type === 2);
+    if (historyTraversal) {
+        // User landed here from browser history. Kick them out to the subject list!
+        window.location.replace("{% url 'subject_tests' test.author.subject %}");
+    }
+});
 </script>
 {% endblock %}

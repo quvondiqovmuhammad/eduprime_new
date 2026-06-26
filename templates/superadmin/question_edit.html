@@ -1,0 +1,74 @@
+{% extends 'superadmin/base.html' %}
+
+{% block title %}Savolni tahrirlash | EduPrime Superadmin{% endblock %}
+
+{% block superadmin_content %}
+<div class="mb-8 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+        <a href="{% url 'superadmin_test_edit' question.test.id %}" class="w-10 h-10 rounded-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 flex items-center justify-center transition-colors">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-black text-slate-800 dark:text-white tracking-tight">Savolni tahrirlash</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">{{ question.test.title }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-4xl">
+    <form method="POST" action="{% url 'superadmin_question_edit' question.id %}">
+        {% csrf_token %}
+        
+        <!-- Question Block -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 mb-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                <i class="fas fa-question-circle text-indigo-500"></i> Savol matni
+            </h2>
+            <textarea name="text" rows="4" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-base text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>{{ question.text }}</textarea>
+        </div>
+
+        <!-- Answers Block -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+                <i class="fas fa-list-ul text-emerald-500"></i> Variantlar (Javoblar)
+            </h2>
+            
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 pb-4 border-b border-slate-100 dark:border-slate-700">
+                To'g'ri javobni belgilash uchun chap tomondagi tugmani bosing. Har bir savolda faqat bitta to'g'ri javob bo'lishi kerak.
+            </p>
+
+            <div class="space-y-4">
+                {% for answer in answers %}
+                <label class="flex items-start gap-4 p-4 rounded-xl border {% if answer.is_correct %}border-emerald-500 bg-emerald-50/30 dark:bg-emerald-900/10{% else %}border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-600{% endif %} cursor-pointer transition-all group">
+                    <div class="pt-2">
+                        <input type="radio" name="correct_answer" value="{{ answer.id }}" class="w-5 h-5 text-emerald-500 bg-slate-100 border-slate-300 focus:ring-emerald-500 focus:ring-2 dark:bg-slate-700 dark:border-slate-600" {% if answer.is_correct %}checked{% endif %} required>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Variant {{ forloop.counter }}
+                            </span>
+                            {% if answer.is_correct %}
+                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded text-[10px] font-black uppercase tracking-wider">To'g'ri javob</span>
+                            {% endif %}
+                        </div>
+                        <input type="text" name="answer_{{ answer.id }}" value="{{ answer.text }}" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all group-hover:border-indigo-200 dark:group-hover:border-indigo-800" required>
+                    </div>
+                </label>
+                {% empty %}
+                <div class="text-center py-6 text-slate-500 dark:text-slate-400 font-medium">
+                    Ushbu savol uchun variantlar topilmadi.
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+                <button type="submit" class="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-md flex items-center gap-2">
+                    <i class="fas fa-check-circle"></i> O'zgarishlarni saqlash
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
