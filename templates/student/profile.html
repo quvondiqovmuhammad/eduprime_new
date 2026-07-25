@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-5xl">
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Foydalanuvchi sozlamalari</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Shaxsiy ma'lumotlaringiz va tizimga kirish xavfsizligini boshqaring.</p>
+    </div>
+
+    <!-- 1. ASOSIY MA'LUMOTLAR VA TIL (BITTA FORMADA) -->
+    <form method="POST" enctype="multipart/form-data" action="{% url 'users:profile' %}" class="space-y-6 mb-6">
+        {% csrf_token %}
+        <input type="hidden" name="update_profile" value="1">
+        
+        <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+                <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Asosiy Ma'lumotlar</h2>
+            </div>
+            
+            <div class="p-6">
+                <!-- Avatar Section -->
+                <div class="flex items-center gap-6 mb-8">
+                    <div class="w-24 h-24 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl font-bold overflow-hidden border-2 border-white dark:border-white/10 shadow-md">
+                        <img id="avatar-preview" src="{% if user.avatar %}{{ user.avatar.url }}{% endif %}" class="w-full h-full object-cover {% if not user.avatar %}hidden{% endif %}">
+                        <span id="avatar-initials" class="{% if user.avatar %}hidden{% endif %}">
+                            {{ user.first_name|first|default:user.username|first|upper }}
+                        </span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="cursor-pointer px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors inline-flex items-center justify-center gap-2">
+                            <i class="fas fa-upload"></i> Rasm tanlash
+                            <input type="file" name="avatar" id="avatar-input" class="hidden" accept="image/*" onchange="previewImage(event)">
+                        </label>
+                        {% if user.avatar %}
+                        <button type="submit" name="delete_avatar" class="text-red-500 hover:text-red-700 text-sm font-medium transition-colors text-left flex items-center gap-2 px-2 py-1">
+                            <i class="fas fa-trash-alt"></i> O'chirish
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ism</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Familiya</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Username (Foydalanuvchi nomi)</label>
+                    <p class="text-xs text-orange-500 mb-2"><i class="fas fa-exclamation-triangle mr-1"></i> Diqqat: Username bir marta o'rnatiladi!</p>
+                    <div class="relative">
+                        <span class="absolute left-4 top-2.5 text-gray-400">@</span>
+                        <input type="text" name="username" value="{{ user.username }}" {% if user.is_username_set %}readonly{% endif %} class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 {% if user.is_username_set %}bg-gray-100 dark:bg-white/5 cursor-not-allowed text-gray-500{% else %}bg-white dark:bg-black/40 text-gray-900 dark:text-white{% endif %} focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Davlat va til</h2>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <select name="country" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white outline-none">
+                        <option value="uz" {% if user.country == 'uz' %}selected{% endif %}>O'zbekiston 🇺🇿</option>
+                    </select>
+                </div>
+                <div>
+                    <select name="interface_language" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white outline-none">
+                        <option value="uz" {% if user.interface_language == 'uz' %}selected{% endif %}>O'zbekcha UZ</option>
+                        <option value="ru" {% if user.interface_language == 'ru' %}selected{% endif %}>Русский RU</option>
+                        <option value="en" {% if user.interface_language == 'en' %}selected{% endif %}>English EN</option>
+                        <option value="qq" {% if user.interface_language == 'qq' %}selected{% endif %}>Qaraqalpaqsha QQ</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="p-6 bg-gray-50/50 dark:bg-black/20 border-t border-gray-100 dark:border-white/10 flex justify-end">
+                <button type="submit" class="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/30 transition-all">
+                    Barchasini Saqlash
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- 2. ULANGAN AKKAUNTLAR (Faoliyat ko'rsatmaydi, faqat UI) -->
+    <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden mb-6">
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+            <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <i class="fas fa-link"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Ulangan akkauntlar</h2>
+        </div>
+        <div class="p-6 space-y-4">
+            <div class="flex items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-white/10 bg-white/50 dark:bg-black/40">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-500 text-xl"><i class="fab fa-google"></i></div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Google</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{% if user.google_id %}{{ user.email }}{% else %}Ulanmagan{% endif %}</p>
+                    </div>
+                </div>
+                {% if user.google_id %}
+                <span class="px-3 py-1 bg-green-100/80 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-medium rounded-full"><i class="fas fa-check mr-1"></i> Ulangan</span>
+                {% else %}
+                <a href="{% url 'users:google_login' %}" class="text-blue-600 dark:text-blue-400 text-sm font-medium hover:underline">Ulash</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. PAROL VA XAVFSIZLIK -->
+    {% if not user.google_id %}
+    <form method="POST" action="{% url 'users:change_password' %}" class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden mb-6">
+        {% csrf_token %}
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+            <div class="w-8 h-8 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center text-yellow-600 dark:text-yellow-400">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Parol va xavfsizlik</h2>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Eski parol</label>
+                <input type="password" name="old_password" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Yangi parol</label>
+                <input type="password" name="new_password1" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white outline-none">
+            </div>
+            <div class="flex gap-2">
+                <div class="flex-1">
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Parolni tasdiqlang</label>
+                    <input type="password" name="new_password2" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-black/40 text-gray-900 dark:text-white outline-none">
+                </div>
+                <button type="submit" class="px-6 py-2.5 mt-5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl shadow-lg shadow-yellow-500/30 transition-all">
+                    O'zgartirish
+                </button>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+
+    <!-- 4. XAVF ZONASI -->
+    <form id="deleteAccountForm" method="POST" action="{% url 'users:delete_account' %}">
+        {% csrf_token %}
+        <div class="bg-red-50/80 dark:bg-black/60 backdrop-blur-2xl rounded-2xl shadow-lg border border-red-200 dark:border-red-900/50 overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 border-b border-red-100 dark:border-red-900/30 bg-red-100/50 dark:bg-red-900/20">
+                <div class="w-8 h-8 rounded-full bg-red-200 dark:bg-red-900/50 flex items-center justify-center text-red-600 dark:text-red-400">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2 class="text-lg font-semibold text-red-700 dark:text-red-400">Xavf zonasi</h2>
+            </div>
+            <div class="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-sm font-medium text-red-800 dark:text-red-400">Hisobingizni o'chirsangiz, barcha natijalar va xaridlar bekor qilinadi.</p>
+                <!-- Type is changed to button to prevent instant submit -->
+                <button type="button" onclick="openDeleteModal()" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl shadow-lg shadow-red-500/30 transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                    <i class="fas fa-trash-alt"></i> Hisobni o'chirish
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity">
+    <div class="bg-white dark:bg-[#111] border border-gray-200 dark:border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-6 transform scale-95 transition-all">
+        <div class="flex items-center justify-center w-14 h-14 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 mx-auto mb-4">
+            <i class="fas fa-exclamation-triangle text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-center text-gray-900 dark:text-white mb-2">Ishonchingiz komilmi?</h3>
+        <p class="text-center text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Bu amalni ortga qaytarib bo'lmaydi. Hisobingiz tizimdan o'chiriladi. Davom etasizmi?
+        </p>
+        <div class="flex gap-3">
+            <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 text-gray-800 dark:text-white font-medium rounded-xl transition-colors">
+                Yo'q, bekor qilish
+            </button>
+            <button type="button" onclick="document.getElementById('deleteAccountForm').submit();" class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl shadow-lg shadow-red-500/30 transition-colors">
+                Ha, o'chirish
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Rasm yuklanganda darhol ko'rsatish uchun JS -->
+<script>
+    function previewImage(event) {
+        var input = event.target;
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var preview = document.getElementById('avatar-preview');
+                var initials = document.getElementById('avatar-initials');
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                if(initials) initials.classList.add('hidden');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function openDeleteModal() {
+        const modal = document.getElementById('deleteModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
+{% endblock %}

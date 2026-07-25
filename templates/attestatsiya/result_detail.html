@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-8 text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Test Natijasi</h1>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">{{ result.test.title }}</p>
+
+        <div class="flex justify-center gap-8 text-center">
+            <div>
+                <span class="block text-4xl font-bold text-indigo-600">{{ result.percentage|floatformat:1 }}%</span>
+                <span class="text-sm text-gray-500 mt-1">Umumiy ball</span>
+            </div>
+            <div>
+                <span class="block text-4xl font-bold text-green-500">{{ result.correct_answers }}/{{ result.total_questions }}</span>
+                <span class="text-sm text-gray-500 mt-1">To'g'ri javoblar</span>
+            </div>
+        </div>
+
+        {% if lesson %}
+        <div class="mt-8 p-4 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl">
+            <h3 class="text-lg font-bold text-indigo-800 dark:text-indigo-300 mb-2">Video Tahlil</h3>
+            <p class="text-sm text-indigo-600 dark:text-indigo-400 mb-4">Ushbu test bo'yicha ustozning video tahlilini ko'rishingiz mumkin.</p>
+            <a href="#" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition-colors">Darsni Ko'rish</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Xatolar ustida ishlash</h2>
+
+    <div class="space-y-6">
+        {% for ans in student_answers %}
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-xl shadow-sm border {% if ans.is_correct %}border-green-200 dark:border-green-900{% else %}border-red-200 dark:border-red-900{% endif %} p-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+                {{ forloop.counter }}. {{ ans.question.text }}
+            </h3>
+
+            <div class="mt-2 text-sm">
+                <p class="mb-1">
+                    <span class="font-semibold text-gray-600 dark:text-gray-400">Sizning javobingiz:</span> 
+                    <span class="{% if ans.is_correct %}text-green-600 dark:text-green-400 font-bold{% else %}text-red-600 dark:text-red-400 font-bold{% endif %}">
+                        {{ ans.selected_option|default:"Belgilanmagan" }}
+                    </span>
+                </p>
+                {% if not ans.is_correct %}
+                <p>
+                    <span class="font-semibold text-gray-600 dark:text-gray-400">To'g'ri javob:</span> 
+                    <span class="text-green-600 dark:text-green-400 font-bold">
+                        {% for a in ans.question.answers.all %}
+                            {% if a.is_correct %}{{ a.text }}{% endif %}
+                        {% endfor %}
+                    </span>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-8 text-center">
+        <a href="{% url 'users:dashboard_dispatcher' %}" class="text-indigo-500 hover:text-indigo-600 font-medium">Dashboardga qaytish</a>
+    </div>
+</div>
+{% endblock %}

@@ -4,9 +4,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('maxfiy-admin-panel-2026/', admin.site.urls),
-    path('', include('users.urls')),
-    path('lms/', include('lms.urls')),
+    path('admin/', admin.site.urls),
+    path('', include('users.urls', namespace='users')),
+    path('dtm/', include('dtm.urls')),
+    path('ielts/', include('ielts.urls')),
+    path('sat/', include('sat.urls')),
+    path('milliy/', include('milliy.urls')),
+    path('attestatsiya/', include('attestatsiya.urls')),
+    path('umumiy/', include('umumiy.urls')),
 ]
 
 if settings.DEBUG:

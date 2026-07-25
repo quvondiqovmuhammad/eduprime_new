@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="flex justify-between items-center bg-white dark:bg-[#1e1e1e] p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 mb-6 sticky top-4 z-10">
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ test.title }}</h2>
+        <div class="text-red-500 font-mono font-bold text-xl" id="timer">
+            {{ test.time_limit }}:00
+        </div>
+    </div>
+
+    <form method="post" action="{% url 'attestatsiya:take_test' test.id %}" id="testForm">
+        {% csrf_token %}
+
+        {% for question in questions %}
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 mb-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+                {{ forloop.counter }}. {{ question.text }}
+            </h3>
+
+            {% if question.image %}
+                <img src="{{ question.image.url }}" alt="Savol rasmi" class="max-w-full h-auto rounded-lg mb-4">
+            {% endif %}
+
+            <div class="space-y-3">
+                {% for answer in question.answers.all %}
+                <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                    <input type="radio" name="question_{{ question.id }}" value="{{ answer.id }}" class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600">
+                    <span class="ml-3 text-gray-700 dark:text-gray-300">{{ answer.text }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl transition-colors shadow-lg">
+            Testni Yakunlash
+        </button>
+    </form>
+</div>
+
+<script>
+    // Basic Timer Logic
+    let timeInSeconds = {{ test.time_limit }} * 60;
+    const timerDisplay = document.getElementById('timer');
+    const form = document.getElementById('testForm');
+
+    const timerInterval = setInterval(() => {
+        timeInSeconds--;
+        let minutes = Math.floor(timeInSeconds / 60);
+        let seconds = timeInSeconds % 60;
+        timerDisplay.innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+        if (timeInSeconds <= 0) {
+            clearInterval(timerInterval);
+            form.submit();
+        }
+    }, 1000);
+</script>
+{% endblock %}

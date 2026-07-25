@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <a href="{% url 'users:teacher_dashboard' %}" class="text-indigo-500 hover:text-indigo-600 font-medium text-sm">&larr; Dashboardga qaytish</a>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mt-2">Test Natijalari</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">{{ test.title }}</p>
+        </div>
+
+        <div class="flex gap-4">
+            <div class="bg-white dark:bg-[#1e1e1e] p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 text-center min-w-[120px]">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-1">Jami ishlangan</p>
+                <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ total_taken }}</p>
+            </div>
+            <div class="bg-white dark:bg-[#1e1e1e] p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 text-center min-w-[120px]">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-1">O'rtacha foiz</p>
+                <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ avg_score }}%</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 text-sm uppercase">
+                        <th class="px-6 py-4 font-semibold border-b border-gray-100 dark:border-gray-800">#</th>
+                        <th class="px-6 py-4 font-semibold border-b border-gray-100 dark:border-gray-800">O'quvchi</th>
+                        <th class="px-6 py-4 font-semibold border-b border-gray-100 dark:border-gray-800 text-center">To'g'ri javoblar</th>
+                        <th class="px-6 py-4 font-semibold border-b border-gray-100 dark:border-gray-800 text-center">Foiz</th>
+                        <th class="px-6 py-4 font-semibold border-b border-gray-100 dark:border-gray-800 text-right">Sana</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                    {% for result in results %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ forloop.counter }}</td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                {% if result.student.avatar %}
+                                    <img src="{{ result.student.avatar.url }}" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+                                {% else %}
+                                    <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">
+                                        {{ result.student.username|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white text-sm">{{ result.student.get_full_name|default:result.student.username }}</p>
+                                    <p class="text-xs text-gray-500">#{{ result.student.unique_id }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100 text-center">
+                            {{ result.correct_answers }} / {{ result.total_questions }}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold
+                                {% if result.percentage >= 70 %}bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400
+                                {% elif result.percentage >= 40 %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400
+                                {% else %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400{% endif %}">
+                                {{ result.percentage|floatformat:1 }}%
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500 text-right">
+                            {{ result.completed_at|date:"d.m.Y H:i"|default:"—" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-16 text-center">
+                            <div class="text-gray-400 dark:text-gray-600">
+                                <svg class="w-10 h-10 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                                <p class="font-medium">Hali hech kim bu testni ishlamagan.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

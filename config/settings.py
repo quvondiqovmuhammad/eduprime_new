@@ -43,11 +43,18 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.humanize',
+    # ── project apps ───────────────────────────────────────
     'rest_framework',
     'cloudinary',
     'cloudinary_storage',
     'users',
-    'lms',
+    'dtm',
+    'ielts',
+    'sat',
+    'milliy',
+    'attestatsiya',
+    'umumiy',
+    'full_test',
 ]
 
 MIDDLEWARE = [
@@ -141,4 +148,9 @@ cloudinary.config(
 # Use Cloudinary for media file storage (uploaded files go to Cloudinary)
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
-LOGIN_URL = 'login'
+LOGIN_URL = 'users:login'
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+GOOGLE_REDIRECT_URI = "http://127.0.0.1:8000/google/callback/"

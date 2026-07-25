@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="mb-6">
+        <a href="{% url 'attestatsiya:teacher_test_edit' test.id %}" class="text-indigo-500 hover:text-indigo-600 font-medium text-sm">&larr; Testga qaytish</a>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mt-2">Yangi savol qo'shish</h1>
+        <p class="text-gray-500">{{ test.title }}</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 md:p-8">
+        {% csrf_token %}
+
+        <!-- Savol qismi -->
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 border-b border-gray-100 dark:border-gray-800 pb-2">1. Savol matni va rasmi</h2>
+        <div class="space-y-4 mb-8">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Savol matni (majburiy)</label>
+                {{ q_form.text }}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tartib raqami (ixtiyoriy)</label>
+                    {{ q_form.order }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rasm yuklash (ixtiyoriy)</label>
+                    {{ q_form.image }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Javoblar qismi -->
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 border-b border-gray-100 dark:border-gray-800 pb-2">2. Javob variantlari</h2>
+        <p class="text-sm text-yellow-600 dark:text-yellow-500 mb-4 bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg">
+            Iltimos, barcha 4 ta variantni to'ldiring va faqat bitta <strong>To'g'ri</strong> javobni belgilang.
+        </p>
+
+        {{ a_formset.management_form }}
+        <div class="space-y-4 mb-8">
+            {% for form in a_formset %}
+            <div class="flex items-center gap-4 p-4 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50">
+                <div class="flex-grow">
+                    {{ form.id }}
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Variant {{ forloop.counter }}</label>
+                    {{ form.text }}
+                </div>
+                <div class="flex flex-col items-center justify-center pt-5">
+                    <label class="text-xs font-bold text-gray-500 uppercase mb-2">To'g'rimi?</label>
+                    {{ form.is_correct }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="pt-4">
+            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-4 rounded-xl transition-colors shadow-lg">
+                Savolni Saqlash va Testga Qaytish
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,336 +1,546 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}EduPrime | Premium Attestatsiya Platformasi{% endblock %}
+{% block title %}EduPrime | Ta'lim Diagnostika Platformasi{% endblock %}
+
 
 {% block content %}
-<main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 relative z-10 pb-24 md:pb-8">
+<style>
+  /* Extracted from react_login/src/index.css */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 2.5rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+  .glow-button {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 10px 20px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .glow-button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25), 0 14px 28px rgba(0, 0, 0, 0.4);
+  }
+  .line-clamp-4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
 
-    <section id="sec-home" class="section-active">
+<div class="min-h-screen font-sans antialiased relative overflow-x-hidden text-white">
 
-        <div class="flex flex-col lg:flex-row items-center justify-between min-h-[65vh] py-10 gap-12">
-            
-            <div class="lg:w-1/2 text-left" data-aos="fade-right">
-                <div class="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 rounded text-primary text-xs font-semibold mb-6 border border-indigo-100 dark:border-indigo-500/20">
-                    <i class="fas fa-chart-line"></i> Attestatsiya 2026
-                </div>
-                <h1 class="text-4xl lg:text-6xl font-extrabold text-dark dark:text-white leading-tight mb-6 tracking-tight">
-                    Kasbiy malakangizni <span class="text-primary">zamonaviy</span> usulda oshiring.
-                </h1>
-                <p class="text-slate-500 dark:text-slate-400 text-lg max-w-lg mb-8 leading-relaxed">
-                    Platforma orqali DTM standartidagi testlarni yeching, aniq tahlillarga ega bo'ling va o'zlashtirish darajangizni muntazam kuzatib boring.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <a href="{% if user.is_authenticated %}{% url 'courses' %}{% else %}{% url 'login' %}{% endif %}" class="primary-btn px-6 py-3 text-base flex items-center justify-center gap-2">
-                        Testlarni boshlash <i class="fas fa-arrow-right text-sm"></i>
-                    </a>
-                    <a href="#features" id="scroll-to-features" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-6 py-3 rounded-lg font-semibold flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-                        Tizim haqida
-                    </a>
-                </div>
-            </div>
 
-            <div class="lg:w-1/2 w-full relative flex flex-col justify-center lg:justify-end" data-aos="fade-left">
-                
-                <div class="w-full max-w-lg mx-auto lg:ml-auto mb-6 flex flex-wrap justify-center lg:justify-end gap-2 z-10 relative">
-                    <span class="float-badge bg-blue-50 text-blue-600 border border-blue-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0s;"><i class="fas fa-calculator mr-1"></i> Matematika</span>
-                    <span class="float-badge bg-purple-50 text-purple-600 border border-purple-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.2s;"><i class="fas fa-atom mr-1"></i> Fizika</span>
-                    <span class="float-badge bg-sky-50 text-sky-600 border border-sky-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.4s;"><i class="fas fa-globe mr-1"></i> Ingliz tili</span>
-                    <span class="float-badge bg-indigo-50 text-indigo-600 border border-indigo-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.6s;"><i class="fas fa-laptop-code mr-1"></i> Informatika</span>
-                    <span class="float-badge bg-rose-50 text-rose-600 border border-rose-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 0.8s;"><i class="fas fa-book mr-1"></i> Ona tili va adabiyot</span>
-                    <span class="float-badge bg-orange-50 text-orange-600 border border-orange-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.0s;"><i class="fas fa-monument mr-1"></i> Tarix</span>
-                    <span class="float-badge bg-cyan-50 text-cyan-600 border border-cyan-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.2s;"><i class="fas fa-flask mr-1"></i> Kimyo</span>
-                    <span class="float-badge bg-teal-50 text-teal-600 border border-teal-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.4s;"><i class="fas fa-dna mr-1"></i> Biologiya</span>
-                    <span class="float-badge bg-emerald-50 text-emerald-600 border border-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" style="animation-delay: 1.6s;"><i class="fas fa-globe-americas mr-1"></i> Geografiya</span>
-                </div>
 
-                <div class="w-full max-w-lg mx-auto lg:ml-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden flex flex-col">
-                    <div class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex gap-2">
-                        <div class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600"></div>
-                        <div class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600"></div>
-                        <div class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600"></div>
-                    </div>
-                    <div class="p-6 bg-white dark:bg-slate-900">
-                        <div class="flex justify-between items-center mb-6">
-                            <div>
-                                <p class="text-sm font-bold text-dark dark:text-slate-200">Joriy o'zlashtirish</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Barcha fanlar kesimida</p>
-                            </div>
-                            <span class="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded text-xs font-bold border border-emerald-100 dark:border-emerald-500/20">+12% O'sish</span>
-                        </div>
-                        
-                        <div class="space-y-4">
-                            <div>
-                                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
-                                    <span>Mutaxassislik fani</span>
-                                    <span>86%</span>
-                                </div>
-                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5">
-                                    <div class="bg-primary h-1.5 rounded-sm" style="width: 86%"></div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
-                                    <span>Pedagogik mahorat</span>
-                                    <span>72%</span>
-                                </div>
-                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5">
-                                    <div class="bg-blue-500 h-1.5 rounded-sm" style="width: 72%"></div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
-                                    <span>Kasb standarti</span>
-                                    <span>94%</span>
-                                </div>
-                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5">
-                                    <div class="bg-emerald-500 h-1.5 rounded-sm" style="width: 94%"></div>
-                                </div>
-                            </div>
-                        </div>
+  <!-- ─── Hero Section (React lines 884-928) ─── -->
+  <section id="hero" class="relative pt-24 pb-20 px-6 max-w-4xl mx-auto flex flex-col items-center justify-center text-center">
 
-                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-primary"><i class="fas fa-robot"></i></div>
-                                <div>
-                                    <p class="text-xs font-bold text-dark dark:text-slate-200">AI Tahlil xulosasi</p>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Tavsiyalar tayyorlandi</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border mb-6 text-xs backdrop-blur-sm text-slate-900 dark:text-gray-200 bg-white/50 dark:bg-white/5 border-slate-400 dark:border-white/10 font-medium">
+      <svg class="w-3.5 h-3.5 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/>
+        <path d="M5 17l.75 2.25L8 20l-2.25.75L5 23l-.75-2.25L2 20l2.25-.75L5 17z"/>
+        <path d="M19 3l.5 1.5L21 5l-1.5.5L19 7l-.5-1.5L17 5l1.5-.5L19 3z"/>
+      </svg>
+      <span>IELTS, SAT, DTM, Milliy va Attestatsiya diagnostikasi</span>
+    </div>
+
+    <h1 class="text-5xl sm:text-7xl md:text-[84px] font-bold tracking-tighter leading-[0.9] mb-6 select-none text-slate-900 dark:text-white">
+      Imtihonlar, <span class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">yangi bosqichda.</span>
+    </h1>
+
+    <p class="text-lg sm:text-2xl tracking-tight mb-10 max-w-2xl mx-auto leading-snug text-slate-900 dark:text-gray-300 font-medium">
+      Kelajak avlod uchun professional darajadagi test sinovlari, shaxsiy o'sish tahlili va mukammal tayyorgarlik tizimi.
+    </p>
+
+    <div class="mt-2 mb-10 flex justify-center w-full">
+        <a href="{% if request.user.is_authenticated %}{% url 'users:dashboard_dispatcher' %}{% else %}{% url 'users:login' %}{% endif %}" class="inline-flex items-center gap-2 px-10 py-4 bg-white/80 text-black dark:bg-black/60 dark:text-white backdrop-blur-md rounded-full font-bold text-lg border border-white/40 dark:border-white/10 hover:scale-105 transition-all cursor-pointer relative z-50">
+            <span>Boshlash</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Exam Category Tags -->
+    <div class="flex flex-wrap justify-center gap-3 w-full max-w-3xl mx-auto px-4 mt-8">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-default shadow-sm transition-all bg-white/70 text-slate-800 border border-slate-300 dark:bg-black/50 dark:text-white dark:border-white/10 backdrop-blur-md hover:bg-white/90 dark:hover:bg-black/70">
+        <svg class="w-4 h-4 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        IELTS
+      </div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-default shadow-sm transition-all bg-white/70 text-slate-800 border border-slate-300 dark:bg-black/50 dark:text-white dark:border-white/10 backdrop-blur-md hover:bg-white/90 dark:hover:bg-black/70">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        SAT
+      </div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-default shadow-sm transition-all bg-white/70 text-slate-800 border border-slate-300 dark:bg-black/50 dark:text-white dark:border-white/10 backdrop-blur-md hover:bg-white/90 dark:hover:bg-black/70">
+        <svg class="w-4 h-4 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        DTM
+      </div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-default shadow-sm transition-all bg-white/70 text-slate-800 border border-slate-300 dark:bg-black/50 dark:text-white dark:border-white/10 backdrop-blur-md hover:bg-white/90 dark:hover:bg-black/70">
+        <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Milliy sertifikat
+      </div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-default shadow-sm transition-all bg-white/70 text-slate-800 border border-slate-300 dark:bg-black/50 dark:text-white dark:border-white/10 backdrop-blur-md hover:bg-white/90 dark:hover:bg-black/70">
+        <svg class="w-4 h-4 text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Attestatsiya
+      </div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-default shadow-sm transition-all bg-white/70 text-slate-800 border border-slate-300 dark:bg-black/50 dark:text-white dark:border-white/10 backdrop-blur-md hover:bg-white/90 dark:hover:bg-black/70">
+        <svg class="w-4 h-4 text-pink-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Umumiy rivojlanish
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Main Content ─── -->
+  <main id="eduprime-main" class="relative z-10">
+
+    <!-- ── Exams Section (React lines 934-1031) ── -->
+    <section id="exams" class="py-16 px-6 max-w-7xl mx-auto scroll-mt-24">
+      <div class="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
+        <div>
+          <h2 class="text-3xl md:text-5xl tracking-tight text-slate-900 dark:text-white font-bold">
+            Ta'lim Diagnostikasi
+          </h2>
+          <p class="mt-2 max-w-lg text-sm md:text-base text-neutral-400">
+            Imtihon kartalaridan birini tanlang va ball tahlili, mikrokurslar hamda taqvim rejasini ishga tushiring.
+          </p>
         </div>
+        <a href="#"
+           class="shrink-0 inline-flex items-center gap-2 text-sm font-bold text-white bg-white/5 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-full hover:bg-white/10 transition-all duration-300">
+          Barcha testlar
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
 
-        <div class="py-16 md:py-24 flex flex-col lg:flex-row items-center gap-12 lg:gap-16 border-t border-slate-200 dark:border-slate-800" data-aos="fade-up">
-            <div class="lg:w-1/2 text-left">
-                <div class="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 rounded text-primary text-xs font-semibold mb-6 border border-indigo-100 dark:border-indigo-500/20">
-                    <i class="fas fa-video"></i> Video qo'llanmalar
-                </div>
-                <h2 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight text-dark dark:text-white">
-                    Murakkab testlarning <br><span class="text-primary">batafsil video yechimlari</span>
-                </h2>
-                <p class="text-slate-500 dark:text-slate-400 text-lg mb-8 leading-relaxed">
-                    Tushunarsiz va qiyin savollarda to'xtab qolmang. Har bir murakkab test uchun mutaxassislar tomonidan tayyorlangan qadam-baqadam video tahlillarni ko'ring.
-                </p>
-                <ul class="space-y-4 mb-10">
-                    <li class="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
-                        <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 text-xs"><i class="fas fa-check"></i></div>
-                        Attestatsiya standartidagi savollar tahlili
-                    </li>
-                    <li class="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
-                        <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 text-xs"><i class="fas fa-check"></i></div>
-                        To'g'ri javobni topishning mantiqiy usullari
-                    </li>
-                    <li class="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
-                        <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 text-xs"><i class="fas fa-check"></i></div>
-                        Testda vaqtni tejash sirlari va layfxaklar
-                    </li>
-                </ul>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Card 1: DTM -->
+        <a href="#"
+           class="rounded-[2.5rem] p-8 flex flex-col justify-between relative overflow-hidden h-[340px] transition-all duration-500 hover:scale-[1.02] group shadow-sm dark:shadow-none hover:shadow-md bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+          <div class="absolute inset-0 border border-gray-200 dark:border-white/5 rounded-[2.5rem] pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 flex items-center justify-center border mb-6 bg-blue-500/20 border-blue-500/30" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+              <svg class="w-7 h-7 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
             </div>
-            
-            <div class="lg:w-1/2 w-full relative" data-aos="fade-left">
-                <div class="solid-card p-3 bg-white dark:bg-slate-900 w-full max-w-lg mx-auto relative z-10">
-                    <div class="aspect-video bg-slate-900 rounded-lg relative flex items-center justify-center overflow-hidden group cursor-pointer">
-                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-300" alt="Video dars">
-                        <div class="absolute inset-0 bg-primary/20 mix-blend-multiply"></div>
-                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(79,70,229,0.5)] group-hover:scale-110 transition-transform z-10">
-                            <i class="fas fa-play text-primary text-xl ml-1"></i>
-                        </div>
-                        <div class="absolute bottom-0 left-0 w-full p-5 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                            <span class="bg-primary text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Test Tahlili</span>
-                            <h4 class="text-white font-bold mt-2 text-sm md:text-base leading-snug">Attestatsiya 2026: Murakkab testlarning video yechimlari va sirlari</h4>
-                        </div>
-                    </div>
-                </div>
-                <div class="absolute -right-4 md:-right-8 -bottom-6 solid-card p-4 bg-white dark:bg-slate-900 flex items-center gap-4 z-20 animate-bounce" style="animation-duration: 3s;">
-                    <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 border border-emerald-100 dark:border-emerald-500/20">
-                        <i class="fas fa-chalkboard-teacher text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-sm font-extrabold text-dark dark:text-slate-200">100+ dan ortiq</p>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Batafsil video yechimlar</p>
-                    </div>
-                </div>
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-indigo-50/50 dark:bg-indigo-500/5 rounded-full blur-3xl -z-10"></div>
+            <h3 class="text-2xl font-bold tracking-tight mb-3 flex items-center gap-2 text-slate-900 dark:text-white">
+              DTM
+              <span class="text-[10px] font-normal px-2 py-0.5 rounded-full border text-neutral-400 bg-white/5 border-white/5">Ball</span>
+            </h3>
+            <p class="leading-relaxed text-xs line-clamp-4 text-slate-600 dark:text-gray-300">
+              O'zbekiston davlat universitetlariga kirish uchun majburiy va ixtisoslik fanlaridan olinadigan davlat test imtihoni.
+            </p>
+          </div>
+          <div class="pt-6 border-t flex items-center justify-between mt-6 border-gray-200 dark:border-white/5">
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Davomiyligi</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">3s 0d</span>
             </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Formati</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Qog'oz / OMR</span>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-gray-200 dark:bg-white/5 group-hover:bg-indigo-500 group-hover:dark:bg-white text-gray-600 dark:text-white group-hover:text-white group-hover:dark:text-black">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 2: IELTS -->
+        <a href="#"
+           class="rounded-[2.5rem] p-8 flex flex-col justify-between relative overflow-hidden h-[340px] transition-all duration-500 hover:scale-[1.02] group shadow-sm dark:shadow-none hover:shadow-md bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+          <div class="absolute inset-0 border border-gray-200 dark:border-white/5 rounded-[2.5rem] pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 flex items-center justify-center border mb-6 bg-purple-500/20 border-purple-500/30" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+              <svg class="w-7 h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold tracking-tight mb-3 flex items-center gap-2 text-slate-900 dark:text-white">
+              IELTS
+              <span class="text-[10px] font-normal px-2 py-0.5 rounded-full border text-neutral-400 bg-white/5 border-white/5">Band</span>
+            </h3>
+            <p class="leading-relaxed text-xs line-clamp-4 text-slate-600 dark:text-gray-300">
+              Xalqaro ta'lim va migratsiya uchun ingliz tili malakasini baholovchi dunyodagi eng yetakchi test tizimi.
+            </p>
+          </div>
+          <div class="pt-6 border-t flex items-center justify-between mt-6 border-gray-200 dark:border-white/5">
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Davomiyligi</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">2s 45d</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Formati</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Qog'oz / Komp.</span>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-gray-200 dark:bg-white/5 group-hover:bg-indigo-500 group-hover:dark:bg-white text-gray-600 dark:text-white group-hover:text-white group-hover:dark:text-black">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 3: SAT -->
+        <a href="#"
+           class="rounded-[2.5rem] p-8 flex flex-col justify-between relative overflow-hidden h-[340px] transition-all duration-500 hover:scale-[1.02] group shadow-sm dark:shadow-none hover:shadow-md bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+          <div class="absolute inset-0 border border-gray-200 dark:border-white/5 rounded-[2.5rem] pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 flex items-center justify-center border mb-6 bg-emerald-500/20 border-emerald-500/30" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+              <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold tracking-tight mb-3 flex items-center gap-2 text-slate-900 dark:text-white">
+              SAT
+              <span class="text-[10px] font-normal px-2 py-0.5 rounded-full border text-neutral-400 bg-white/5 border-white/5">Ball</span>
+            </h3>
+            <p class="leading-relaxed text-xs line-clamp-4 text-slate-600 dark:text-gray-300">
+              AQSH va xalqaro universitetlarda bakalavr bosqichiga kirish uchun ingliz tili analizi hamda matematika bo'yicha standart test.
+            </p>
+          </div>
+          <div class="pt-6 border-t flex items-center justify-between mt-6 border-gray-200 dark:border-white/5">
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Davomiyligi</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">2s 14d</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Formati</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Raqamli / Adaptiv</span>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-gray-200 dark:bg-white/5 group-hover:bg-indigo-500 group-hover:dark:bg-white text-gray-600 dark:text-white group-hover:text-white group-hover:dark:text-black">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 4: Milliy Sertifikat -->
+        <a href="#"
+           class="rounded-[2.5rem] p-8 flex flex-col justify-between relative overflow-hidden h-[340px] transition-all duration-500 hover:scale-[1.02] group shadow-sm dark:shadow-none hover:shadow-md bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+          <div class="absolute inset-0 border border-gray-200 dark:border-white/5 rounded-[2.5rem] pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 flex items-center justify-center border mb-6 bg-amber-500/20 border-amber-500/30" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+              <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold tracking-tight mb-3 flex items-center gap-2 text-slate-900 dark:text-white">
+              Milliy Sertifikat
+              <span class="text-[10px] font-normal px-2 py-0.5 rounded-full border text-neutral-400 bg-white/5 border-white/5">Foiz</span>
+            </h3>
+            <p class="leading-relaxed text-xs line-clamp-4 text-slate-600 dark:text-gray-300">
+              O'zbekistonda fanlarni bilish darajasini tasdiqlovchi davlat sertifikati (imtiyoz beruvchi milliy tizim).
+            </p>
+          </div>
+          <div class="pt-6 border-t flex items-center justify-between mt-6 border-gray-200 dark:border-white/5">
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Davomiyligi</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">2s 30d</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Formati</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Qog'oz / Komp.</span>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-gray-200 dark:bg-white/5 group-hover:bg-indigo-500 group-hover:dark:bg-white text-gray-600 dark:text-white group-hover:text-white group-hover:dark:text-black">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 5: Attestatsiya -->
+        <a href="#"
+           class="rounded-[2.5rem] p-8 flex flex-col justify-between relative overflow-hidden h-[340px] transition-all duration-500 hover:scale-[1.02] group shadow-sm dark:shadow-none hover:shadow-md bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+          <div class="absolute inset-0 border border-gray-200 dark:border-white/5 rounded-[2.5rem] pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 flex items-center justify-center border mb-6 bg-orange-500/20 border-orange-500/30" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+              <svg class="w-7 h-7 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold tracking-tight mb-3 flex items-center gap-2 text-slate-900 dark:text-white">
+              Attestatsiya
+              <span class="text-[10px] font-normal px-2 py-0.5 rounded-full border text-neutral-400 bg-white/5 border-white/5">Toifa</span>
+            </h3>
+            <p class="leading-relaxed text-xs line-clamp-4 text-slate-600 dark:text-gray-300">
+              Pedagoglar malakasini aniqlash va toifalar berish uchun davlat attestatsiya sinovlari.
+            </p>
+          </div>
+          <div class="pt-6 border-t flex items-center justify-between mt-6 border-gray-200 dark:border-white/5">
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Davomiyligi</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">1s 30d</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Formati</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Kompyuter</span>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-gray-200 dark:bg-white/5 group-hover:bg-indigo-500 group-hover:dark:bg-white text-gray-600 dark:text-white group-hover:text-white group-hover:dark:text-black">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 6: Umumiy Rivojlanish -->
+        <a href="#"
+           class="rounded-[2.5rem] p-8 flex flex-col justify-between relative overflow-hidden h-[340px] transition-all duration-500 hover:scale-[1.02] group shadow-sm dark:shadow-none hover:shadow-md bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+          <div class="absolute inset-0 border border-gray-200 dark:border-white/5 rounded-[2.5rem] pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 flex items-center justify-center border mb-6 bg-cyan-500/20 border-cyan-500/30" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+              <svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold tracking-tight mb-3 flex items-center gap-2 text-slate-900 dark:text-white">
+              Umumiy Rivojlanish
+              <span class="text-[10px] font-normal px-2 py-0.5 rounded-full border text-neutral-400 bg-white/5 border-white/5">IQ & Mantiq</span>
+            </h3>
+            <p class="leading-relaxed text-xs line-clamp-4 text-slate-600 dark:text-gray-300">
+              Mantiqiy fikrlash, kognitiv qobiliyatlar va umumiy dunyoqarashni kengaytiruvchi testlar.
+            </p>
+          </div>
+          <div class="pt-6 border-t flex items-center justify-between mt-6 border-gray-200 dark:border-white/5">
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Davomiyligi</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Erkin</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-neutral-500">Formati</span>
+              <span class="text-xs font-semibold text-gray-900 dark:text-neutral-300">Raqamli</span>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-gray-200 dark:bg-white/5 group-hover:bg-indigo-500 group-hover:dark:bg-white text-gray-600 dark:text-white group-hover:text-white group-hover:dark:text-black">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ── Dashboard Preview (React lines 1033-1220, made static) ── -->
+    <section id="dashboard-preview" class="py-12 px-6 max-w-7xl mx-auto scroll-mt-24">
+      <div class="text-center mb-10">
+        <span class="text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full border bg-white/5 border-white/10 text-neutral-400">
+          Interaktiv Monitoring Paneli
+        </span>
+        <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mt-3 text-slate-900 dark:text-white">
+          O'z natijalaringizni <span class="bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">real vaqtda tahlil qiling</span>
+        </h2>
+        <p class="mt-2 text-sm max-w-xl mx-auto text-neutral-400">
+          Quyidagi boshqaruv elementlari orqali maqsadli ko'rsatkichingizni o'zgartiring va tahliliy prognozlarni kuzating.
+        </p>
+      </div>
+
+      <div class="rounded-[2.5rem] p-8 md:p-12 shadow-2xl bg-white/20 dark:bg-black/20 backdrop-blur-lg border border-white/20 text-slate-900 dark:text-white">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+          <!-- Left: Controls -->
+          <div class="lg:col-span-5 space-y-8">
+            <div>
+              <h3 class="text-xl font-bold tracking-tight mb-2 text-slate-900 dark:text-white">1. Imtihonni Tanlang</h3>
+              <div class="grid grid-cols-2 gap-3" id="exam-buttons-container">
+                <div class="exam-btn cursor-pointer px-4 py-3 rounded-2xl border text-xs font-bold flex items-center justify-between bg-white border-white text-black transition-all" data-exam="ielts">
+                  <span>IELTS</span>
+                  <svg class="w-3.5 h-3.5 svg-icon block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+                <div class="exam-btn cursor-pointer px-4 py-3 rounded-2xl border text-xs font-bold flex items-center justify-between bg-white/40 dark:bg-white/5 border-white/40 dark:border-white/10 text-slate-700 dark:text-neutral-300 transition-all hover:bg-white/60 dark:hover:bg-white/10" data-exam="dtm">
+                  <span>DTM</span>
+                  <svg class="w-3.5 h-3.5 svg-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+                <div class="exam-btn cursor-pointer px-4 py-3 rounded-2xl border text-xs font-bold flex items-center justify-between bg-white/40 dark:bg-white/5 border-white/40 dark:border-white/10 text-slate-700 dark:text-neutral-300 transition-all hover:bg-white/60 dark:hover:bg-white/10" data-exam="sat">
+                  <span>SAT</span>
+                  <svg class="w-3.5 h-3.5 svg-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+                <div class="exam-btn cursor-pointer px-4 py-3 rounded-2xl border text-xs font-bold flex items-center justify-between bg-white/40 dark:bg-white/5 border-white/40 dark:border-white/10 text-slate-700 dark:text-neutral-300 transition-all hover:bg-white/60 dark:hover:bg-white/10" data-exam="milliy">
+                  <span>Milliy Sertifikat</span>
+                  <svg class="w-3.5 h-3.5 svg-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <h3 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">2. Maqsadli Ball</h3>
+                <span id="panel-target-score" class="text-sm font-black px-3 py-1 rounded-full shadow-md bg-white text-black transition-all duration-300">6.5 Band</span>
+              </div>
+              <div class="w-full h-2 rounded-lg bg-white/10 overflow-hidden relative">
+                <div id="panel-slider-fill" class="h-full w-[72%] rounded-lg bg-white transition-all duration-500 ease-in-out"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-neutral-400 mt-2 font-mono">
+                <span id="panel-min-score">MIN: 4.5</span>
+                <span id="panel-avg-score">AVG: 6.5</span>
+                <span id="panel-max-score">MAX: 9.0</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border bg-amber-50/50 dark:bg-white/5 border-amber-200/50 dark:border-white/5 text-slate-700 dark:text-gray-300">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-yellow-500 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/>
+                </svg>
+                <div>
+                  <h4 class="text-xs font-bold text-slate-900 dark:text-white">Tizim maslahati:</h4>
+                  <p class="text-xs leading-relaxed mt-1 text-slate-700 dark:text-neutral-400">
+                    Tanlangan maqsadli ballga mos keladigan o'quv dasturi va tayyorgarlik soatlari real vaqtda o'ng paneldagi vizualizatsiyada aks etadi.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Analytics Preview -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="rounded-3xl p-6 md:p-8 border bg-white/50 dark:bg-white/5 border-white/50 dark:border-white/5 text-slate-800 dark:text-gray-200 shadow-inner">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest block text-neutral-500">Natijalar Prognozi</span>
+                  <h4 id="panel-title" class="text-xl font-extrabold text-slate-900 dark:text-white transition-all duration-300">Prognoz Tahlillari (IELTS)</h4>
+                </div>
+                <div class="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full text-xs text-emerald-500 font-bold self-start">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
+                  <span>99.8% Ishonchlilik</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="p-4 rounded-2xl border bg-white/60 dark:bg-white/5 border-white/60 dark:border-white/5">
+                  <span class="text-[10px] font-mono uppercase block mb-1 text-slate-500 dark:text-neutral-500">Dunyo bo'yicha reyting</span>
+                  <span id="panel-percentile" class="text-2xl font-black text-slate-900 dark:text-white transition-all duration-300">88th-foiz</span>
+                  <p class="text-[10px] leading-tight mt-1 text-slate-600 dark:text-neutral-400">Dunyo miqyosidagi talabalardan ko'ra yuqori.</p>
+                </div>
+                <div class="p-4 rounded-2xl border bg-white/60 dark:bg-white/5 border-white/60 dark:border-white/5">
+                  <span class="text-[10px] font-mono uppercase block mb-1 text-slate-500 dark:text-neutral-500">Tayyorgarlik soati</span>
+                  <span id="panel-hours" class="text-2xl font-black text-slate-900 dark:text-white transition-all duration-300">~8 soat</span>
+                  <p class="text-[10px] leading-tight mt-1 text-slate-600 dark:text-neutral-400">Haftalik tavsiya etilgan dars vaqti.</p>
+                </div>
+              </div>
+
+              <!-- Static Bar Chart -->
+              <div class="mb-6">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-mono uppercase text-neutral-500">6 Oylik O'sish Dinamikasi</span>
+                  <span class="text-[10px] text-emerald-500 font-mono">+12.4% O'sish</span>
+                </div>
+                <div class="h-40 rounded-2xl p-4 flex flex-col justify-end relative overflow-hidden border bg-white/60 dark:bg-neutral-900/50 border-white/60 dark:border-white/5">
+                  <div class="flex items-end justify-between h-full gap-2 relative z-10 pt-4">
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-500 to-purple-500 shadow-[0_0_12px_rgba(139,92,246,0.3)]" style="height:35%"></div>
+                      <span class="text-[9px] font-mono text-neutral-400">Oy 1</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-500 to-purple-500 shadow-[0_0_12px_rgba(139,92,246,0.3)]" style="height:48%"></div>
+                      <span class="text-[9px] font-mono text-neutral-400">Oy 2</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-500 to-purple-500 shadow-[0_0_12px_rgba(139,92,246,0.3)]" style="height:62%"></div>
+                      <span class="text-[9px] font-mono text-neutral-400">Oy 3</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-500 to-purple-500 shadow-[0_0_12px_rgba(139,92,246,0.3)]" style="height:74%"></div>
+                      <span class="text-[9px] font-mono text-neutral-400">Oy 4</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-500 to-purple-500 shadow-[0_0_12px_rgba(139,92,246,0.3)]" style="height:83%"></div>
+                      <span class="text-[9px] font-mono text-neutral-400">Oy 5</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-500 to-purple-500 shadow-[0_0_12px_rgba(139,92,246,0.3)]" style="height:96%"></div>
+                      <span class="text-[9px] font-mono text-neutral-400">Oy 6</span>
+                    </div>
+                  </div>
+                  <div class="absolute inset-x-0 top-1/4 border-b border-dashed border-neutral-800/40 pointer-events-none"></div>
+                  <div class="absolute inset-x-0 top-2/4 border-b border-dashed border-neutral-800/40 pointer-events-none"></div>
+                  <div class="absolute inset-x-0 top-3/4 border-b border-dashed border-neutral-800/40 pointer-events-none"></div>
+                </div>
+              </div>
+
+              <!-- Target Universities -->
+              <div>
+                <span class="text-[10px] font-mono uppercase block mb-3 text-neutral-500">Tavsiya Etiladigan Oliygohlar</span>
+                <div id="panel-universities" class="grid grid-cols-1 sm:grid-cols-2 gap-2 transition-all duration-300">
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-xl border text-[11px] font-semibold bg-white/60 dark:bg-white/5 border-white/60 dark:border-white/5 text-slate-700 dark:text-neutral-300">
+                    <svg class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span class="truncate">Imperial College London</span>
+                  </div>
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-xl border text-[11px] font-semibold bg-white/60 dark:bg-white/5 border-white/60 dark:border-white/5 text-slate-700 dark:text-neutral-300">
+                    <svg class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span class="truncate">Columbia University</span>
+                  </div>
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-xl border text-[11px] font-semibold bg-white/5 border-white/5 text-neutral-300">
+                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span class="truncate">NYU</span>
+                  </div>
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-xl border text-[11px] font-semibold bg-white/5 border-white/5 text-neutral-300">
+                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span class="truncate">University of Toronto</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
-
-        <div class="py-16 border-t border-slate-200 dark:border-slate-800" id="features">
-            <div class="mb-12" data-aos="fade-up">
-                <h2 class="text-2xl md:text-3xl font-extrabold text-dark dark:text-white mb-2">Tizimning asosiy afzalliklari</h2>
-                <p class="text-slate-500 dark:text-slate-400">O'quv jarayonini boshqarish va monitoring qilish uchun to'liq yechim.</p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="solid-card p-6 dark:bg-slate-900 dark:border-slate-800 hover:shadow-xl dark:hover:shadow-indigo-500/10" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-10 h-10 mb-4 rounded bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600">
-                        <i class="fas fa-chart-pie"></i>
-                    </div>
-                    <h3 class="font-bold text-dark dark:text-slate-200 mb-2">Avtomatlashgan baholash</h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Testlar yakunlangach, natijalar inson omilisiz hisoblanadi va to'liq hisobot taqdim etiladi.</p>
-                </div>
-                <div class="solid-card p-6 dark:bg-slate-900 dark:border-slate-800 hover:shadow-xl dark:hover:shadow-indigo-500/10" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-10 h-10 mb-4 rounded bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-600">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h3 class="font-bold text-dark dark:text-slate-200 mb-2">AI asosidagi diagnostika</h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Tizim algoritmlari sizning xatolaringizni tahlil qilib, aynan qaysi mavzularda muammo borligini ko'rsatadi.</p>
-                </div>
-                <div class="solid-card p-6 dark:bg-slate-900 dark:border-slate-800 hover:shadow-xl dark:hover:shadow-indigo-500/10" data-aos="fade-up" data-aos-delay="300">
-                    <div class="w-10 h-10 mb-4 rounded bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                        <i class="fas fa-mobile-alt"></i>
-                    </div>
-                    <h3 class="font-bold text-dark dark:text-slate-200 mb-2">Istalgan qurilmada</h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Tizim mobil telefon, planshet va kompyuter uchun to'liq moslashtirilgan. Istalgan joyda test yeching.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="py-12 my-10" data-aos="zoom-in">
-            <div class="bg-dark rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
-                <div class="md:w-1/2 p-10 lg:p-14 flex flex-col justify-center text-left relative z-10">
-                    <div class="absolute -top-24 -left-24 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl -z-10"></div>
-                    
-                    <span class="bg-slate-800 text-amber-400 text-[10px] px-3 py-1 rounded w-fit mb-5 font-bold border border-slate-700 uppercase tracking-widest">Maqsad</span>
-                    <h2 class="text-3xl lg:text-4xl font-extrabold mb-6 text-white leading-tight">Yutuqlaringizni qog'ozga muhrlang</h2>
-                    <p class="text-slate-400 text-sm md:text-base mb-8 leading-relaxed">
-                        Yakuniy imtihonlardan muvaffaqiyatli o'ting va shaxsiy QR-kod bilan himoyalangan, platforma tomonidan tasdiqlangan elektron sertifikatni yuklab oling.
-                    </p>
-                    <a href="{% if user.is_authenticated %}{% url 'courses' %}{% else %}{% url 'login' %}{% endif %}" class="bg-amber-500 hover:bg-amber-400 text-dark px-8 py-3 rounded-lg font-bold w-fit text-sm transition-colors shadow-[0_0_20px_rgba(245,158,11,0.3)] inline-block">
-                        Sertifikatga ega bo'lish
-                    </a>
-                </div>
-                
-                <div class="md:w-1/2 bg-slate-800 p-8 lg:p-12 flex items-center justify-center border-l border-slate-700 relative overflow-hidden">
-                    
-                    <div class="relative w-full max-w-[450px] aspect-[1.414] bg-[#FAFAFA] rounded shadow-2xl transform rotate-2 hover:rotate-0 hover:scale-105 transition-all duration-500 group overflow-hidden border border-slate-300">
-                        <div class="absolute inset-2 border-[3px] border-double border-amber-200 p-4 md:p-6 flex flex-col justify-between bg-white relative z-10">
-                            
-                            <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
-                                <i class="fas fa-award text-[150px] text-slate-900"></i>
-                            </div>
-                            
-                            <div class="text-center relative z-10 mt-2">
-                                <h3 class="text-amber-600 font-black tracking-[0.2em] text-[8px] md:text-[10px] mb-1.5 uppercase">EduPrime Platformasi</h3>
-                                <h2 class="text-dark font-extrabold text-base md:text-2xl uppercase tracking-widest mb-2" style="font-family: serif;">Muvaffaqiyat Sertifikati</h2>
-                                <div class="w-16 h-0.5 bg-amber-400 mx-auto"></div>
-                            </div>
-
-                            <div class="text-center relative z-10 my-auto">
-                                <p class="text-[8px] md:text-[10px] text-slate-500 font-medium mb-1">Ushbu sertifikat quyidagi shaxsga taqdim etiladi:</p>
-                                <h1 class="text-xl md:text-3xl font-black text-primary italic mb-2 tracking-tight">{{ user.first_name|default:"Muhammad" }} {{ user.last_name|default:"Quvondiqov" }}</h1>
-                                <p class="text-[7px] md:text-[9px] text-slate-600 max-w-[85%] mx-auto leading-relaxed">
-                                    Attestatsiya sinovlaridan muvaffaqiyatli o'tib, o'z malakasini amalda isbotlaganligi uchun minnatdorchilik bilan topshirildi.
-                                </p>
-                            </div>
-
-                            <div class="flex justify-between items-end relative z-10 mb-2">
-                                <div class="w-10 h-10 md:w-14 md:h-14 bg-white border border-slate-200 p-1 rounded flex items-center justify-center shadow-sm">
-                                    <i class="fas fa-qrcode text-lg md:text-2xl text-slate-800"></i>
-                                </div>
-                                
-                                <div class="absolute left-1/2 bottom-0 transform -translate-x-1/2 translate-y-1 md:translate-y-2 group-hover:rotate-180 transition-transform duration-700">
-                                    <div class="w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br from-amber-300 to-amber-500 rounded-full flex items-center justify-center border-2 border-white shadow-lg text-white">
-                                        <i class="fas fa-star text-[10px] md:text-sm"></i>
-                                    </div>
-                                </div>
-
-                                <div class="text-center">
-                                    <div class="w-16 md:w-20 border-b border-slate-800 mb-1 pb-1">
-                                        <span class="text-sm md:text-lg text-slate-800 font-serif italic font-bold">EduPrime</span>
-                                    </div>
-                                    <p class="text-[6px] md:text-[8px] text-slate-500 font-bold uppercase tracking-wider">Direktor</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+      </div>
     </section>
 
 
-</main>
+
 {% endblock %}
 
-{% block extra_scripts %}
+{% block scripts %}
 <script>
-    const ctx = document.getElementById('myChart');
-    if (ctx) {
-        const chartDates = JSON.parse('{{ chart_dates|default:"[]"|safe }}');
-        const chartFoiz = JSON.parse('{{ chart_foiz|default:"[]"|safe }}');
-        
-        Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
-        Chart.defaults.color = '#64748B';
-        
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: chartDates.length ? chartDates : ['Test 1', 'Test 2', 'Test 3', 'Test 4'],
-                datasets: [{ 
-                    label: 'Natija %', 
-                    data: chartFoiz.length ? chartFoiz : [0, 45, 60, 95], 
-                    borderColor: '#4F46E5', 
-                    borderWidth: 2, 
-                    tension: 0.3,
-                    fill: true, 
-                    backgroundColor: 'rgba(79, 70, 229, 0.05)', 
-                    pointBackgroundColor: '#fff', 
-                    pointBorderColor: '#4F46E5',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                }]
-            },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
-                plugins: { legend: { display: false } }, 
-                scales: { 
-                    y: { beginAtZero: true, max: 100, grid: { color: '#F1F5F9' } }, 
-                    x: { grid: { display: false } } 
-                } 
+document.addEventListener('DOMContentLoaded', function() {
+    const examBtns = document.querySelectorAll('.exam-btn');
+    examBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active classes from all
+            examBtns.forEach(b => {
+                b.classList.remove('bg-white', 'border-white', 'text-black');
+                b.classList.add('bg-white/40', 'dark:bg-white/5', 'border-white/40', 'dark:border-white/10', 'text-slate-700', 'dark:text-neutral-300');
+                const svg = b.querySelector('.svg-icon');
+                if (svg) {
+                    svg.classList.remove('block');
+                    svg.classList.add('hidden');
+                }
+            });
+            // Add active class to clicked
+            this.classList.remove('bg-white/40', 'dark:bg-white/5', 'border-white/40', 'dark:border-white/10', 'text-slate-700', 'dark:text-neutral-300');
+            this.classList.add('bg-white', 'border-white', 'text-black');
+            const svg = this.querySelector('.svg-icon');
+            if (svg) {
+                svg.classList.remove('hidden');
+                svg.classList.add('block');
+            }
+
+            // Update UI Based on Exam
+            const exam = this.dataset.exam;
+            const targetScoreElem = document.getElementById('panel-target-score');
+            const titleElem = document.getElementById('panel-title');
+            
+            if (exam === 'ielts') {
+                if(targetScoreElem) targetScoreElem.textContent = '6.5 Band';
+                if(titleElem) titleElem.textContent = 'Prognoz Tahlillari (IELTS)';
+            } else if (exam === 'dtm') {
+                if(targetScoreElem) targetScoreElem.textContent = '145 Ball';
+                if(titleElem) titleElem.textContent = 'Prognoz Tahlillari (DTM)';
+            } else if (exam === 'sat') {
+                if(targetScoreElem) targetScoreElem.textContent = '1400 Ball';
+                if(titleElem) titleElem.textContent = 'Prognoz Tahlillari (SAT)';
+            } else if (exam === 'milliy') {
+                if(targetScoreElem) targetScoreElem.textContent = '80 Ball';
+                if(titleElem) titleElem.textContent = 'Prognoz Tahlillari (Milliy Sertifikat)';
             }
         });
-    }
-
-    // Custom smooth scroll with easing (1500ms)
-    function smoothScrollTo(targetId, duration) {
-        const target = document.getElementById(targetId);
-        if (!target) return;
-        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset;
-        const startPosition = window.pageYOffset;
-        const distance = targetPosition - startPosition;
-        let startTime = null;
-
-        function easeInOutCubic(t) {
-            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        }
-
-        function animation(currentTime) {
-            if (startTime === null) startTime = currentTime;
-            const timeElapsed = currentTime - startTime;
-            const progress = Math.min(timeElapsed / duration, 1);
-            const ease = easeInOutCubic(progress);
-            window.scrollTo(0, startPosition + distance * ease);
-            if (timeElapsed < duration) {
-                requestAnimationFrame(animation);
-            }
-        }
-
-        requestAnimationFrame(animation);
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        var scrollBtn = document.getElementById('scroll-to-features');
-        if (scrollBtn) {
-            scrollBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                smoothScrollTo('features', 1500);
-            });
-        }
     });
+});
 </script>
-{% endblock %}
+{% endblock scripts %}

@@ -1,118 +1,100 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}O'quvchi Paneli | EduPrime{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="mb-10">
-        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">O'quvchi Paneli</h1>
-        <p class="mt-2 text-lg text-slate-600 dark:text-slate-400">Bilimingizni sinovdan o'tkazing va natijalaringizni kuzatib boring.</p>
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Sarlavha -->
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">O'zingizga kerakli yo'nalishni tanlang va sinovni boshlang</h1>
     </div>
 
-    <div class="space-y-12">
+    <!-- Test Kategoriyalari Grid (Glassmorphism) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         
-        <!-- Available Tests (Full Width Now) -->
-        <div class="space-y-8">
-            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                <i class="fas fa-clipboard-check text-indigo-500"></i> Mavjud Testlar
-            </h2>
-            
-            {% if available_tests %}
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                    {% for test in available_tests %}
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-300 flex flex-col h-full group">
-                        <div class="relative h-32 overflow-hidden shrink-0">
-                            {% if test.cover_image %}
-                                <img src="{{ test.cover_image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            {% else %}
-                                <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-                                    <span class="text-white font-bold text-xl opacity-50"><i class="fas fa-book-open"></i></span>
-                                </div>
-                            {% endif %}
-                            <div class="absolute top-2 right-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-2 py-1 rounded-md font-bold text-[11px] shadow-sm">
-                                {% if test.price > 0 %}<span class="text-slate-900 dark:text-white">{{ test.price }} UZS</span>{% else %}<span class="text-emerald-500">Bepul</span>{% endif %}
-                            </div>
-                        </div>
-                        <div class="p-4 flex flex-col flex-grow">
-                            <div class="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mb-2 uppercase tracking-wider">
-                                <i class="fas fa-layer-group"></i> {{ test.questions.count }} TA SAVOL
-                            </div>
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 leading-snug">{{ test.title }}</h3>
-                            <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-700">
-                                <a href="{% url 'lms:take_test' test.id %}" class="block w-full text-center px-3 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-[13px] font-bold rounded-xl transition-colors">Boshlash &rarr;</a>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
-                    <p class="text-slate-500 dark:text-slate-400">Hozircha ishlash uchun faol testlar mavjud emas.</p>
-                </div>
-            {% endif %}
+        <!-- 1. IELTS -->
+        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-100/80 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-xl mb-6">
+                IE
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">IELTS</h3>
+            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
+                Xalqaro ingliz tili imtihoniga tayyorgarlik uchun to'liq testlar.
+            </p>
+            <a href="#" class="text-indigo-600 dark:text-indigo-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
+                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
         </div>
 
-        <!-- NEW ANALYTICS DASHBOARD -->
-        <div class="space-y-6 pt-8 border-t border-slate-200 dark:border-slate-700">
-            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                <i class="fas fa-chart-line text-emerald-500"></i> Analitika
-            </h2>
-            
-            <!-- Top Row: 3 Ticker Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-percentage text-4xl text-emerald-400"></i></div>
-                    <p class="text-slate-400 text-sm font-bold tracking-wider mb-1">O'RTACHA NATIJA</p>
-                    <h3 class="text-3xl font-black text-white">{{ avg_score|floatformat:1|default:"0" }}%</h3>
-                    <p class="text-emerald-400 text-xs font-bold mt-2"><i class="fas fa-arrow-up"></i> +4.2% o'tgan haftaga nisbatan</p>
-                </div>
-                <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-tasks text-4xl text-indigo-400"></i></div>
-                    <p class="text-slate-400 text-sm font-bold tracking-wider mb-1">ISHULGAN TESTLAR</p>
-                    <h3 class="text-3xl font-black text-white">{{ total_tests|default:"0" }} ta</h3>
-                    <p class="text-emerald-400 text-xs font-bold mt-2"><i class="fas fa-arrow-up"></i> +3 ta yangi</p>
-                </div>
-                <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-crown text-4xl text-purple-400"></i></div>
-                    <p class="text-slate-400 text-sm font-bold tracking-wider mb-1">ENG YAXSHI FAN</p>
-                    <h3 class="text-3xl font-black text-white">{{ best_subject_name|default:"Hali mavjud emas" }}</h3>
-                    <p class="text-purple-400 text-xs font-bold mt-2">{{ best_subject_avg|floatformat:1|default:"0" }}% o'zlashtirish</p>
-                </div>
+        <!-- 2. SAT -->
+        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-xl mb-6">
+                SA
             </div>
-
-            <!-- Middle Row: Score Trend -->
-            <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 shadow-lg">
-                <h3 class="text-white font-bold mb-4">Natijalar Trendi (Ohirgi 10 test)</h3>
-                <div id="trendChart" class="w-full h-80"></div>
-            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">SAT</h3>
+            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
+                Matematika va Ingliz tili bo'yicha xalqaro standartlashtirilgan test.
+            </p>
+            <a href="#" class="text-purple-600 dark:text-purple-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
+                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
         </div>
 
+        <!-- 3. DTM (BMBA) -->
+        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100/80 dark:bg-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 font-bold text-xl mb-6">
+                DT
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">DTM (BMBA)</h3>
+            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
+                Oliy o'quv yurtlariga kirish uchun milliy standartdagi testlar.
+            </p>
+            <a href="#" class="text-rose-600 dark:text-rose-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
+                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
+        </div>
+
+        <!-- 4. Milliy Sertifikat -->
+        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100/80 dark:bg-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold text-xl mb-6">
+                MS
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Milliy sertifikat</h3>
+            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
+                O'qituvchilar va o'quvchilar uchun milliy baholash tizimi testlari.
+            </p>
+            <a href="#" class="text-amber-600 dark:text-amber-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
+                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
+        </div>
+
+        <!-- 5. Attestatsiya -->
+        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-teal-100/80 dark:bg-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold text-xl mb-6">
+                AT
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Attestatsiya</h3>
+            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
+                Pedagog kadrlar malakasini oshirish va attestatsiyadan o'tish testlari.
+            </p>
+            <a href="{% url 'attestatsiya:test_list' %}" class="text-teal-600 dark:text-teal-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
+                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
+        </div>
+
+        <!-- 6. Umumiy Rivojlanish -->
+        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-blue-100/80 dark:bg-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-xl mb-6">
+                UR
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Umumiy rivojlanish</h3>
+            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
+                Mantiqiy, IQ va umumiy dunyoqarashni kengaytiruvchi qiziqarli testlar.
+            </p>
+            <a href="#" class="text-blue-600 dark:text-blue-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
+                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
+        </div>
+        
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const commonOptions = {
-        chart: { foreColor: '#94a3b8', toolbar: { show: false }, background: 'transparent' },
-        theme: { mode: 'dark' },
-        tooltip: { theme: 'dark' }
-    };
-
-    // 1. Trend Area Chart (Green)
-    const trendOptions = {
-        ...commonOptions,
-        series: [{ name: 'Natija (%)', data: {{ chart_data|safe }} }],
-        chart: { type: 'area', height: 320, parentHeightOffset: 0, sparkline: { enabled: false }, background: 'transparent' },
-        colors: ['#10b981'],
-        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 100] } },
-        dataLabels: { enabled: false },
-        stroke: { curve: 'smooth', width: 3 },
-        xaxis: { categories: {{ chart_labels|safe }}, axisBorder: { show: false }, axisTicks: { show: false } },
-        yaxis: { max: 100, min: 0 },
-        grid: { borderColor: '#334155', strokeDashArray: 4 }
-    };
-    new ApexCharts(document.querySelector("#trendChart"), trendOptions).render();
-});
-</script>
 {% endblock %}
