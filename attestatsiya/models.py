@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from cloudinary.models import CloudinaryField
+from core.models import BaseTestAttempt, BaseStudentAnswer, BaseTestResult
 
 class AttestatsiyaTest(models.Model):
     STATUS_CHOICES = [
@@ -15,9 +16,10 @@ class AttestatsiyaTest(models.Model):
     cover_image = models.ImageField(upload_to='attestatsiya/test_covers/', blank=True, null=True, verbose_name="Muqova rasm")
     youtube_link = models.URLField(max_length=500, blank=True, null=True, verbose_name="Video yechim (YouTube)")
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active', verbose_name="Test holati")
-    is_active = models.BooleanField(default=True, verbose_name="Faol")
     time_limit = models.IntegerField(default=120, help_text="Test ishlash vaqti (daqiqa)")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    MAX_QUESTIONS = 50
 
     class Meta:
         verbose_name = "Attestatsiya Testi"
@@ -36,6 +38,9 @@ class AttestatsiyaQuestion(models.Model):
         ordering = ['order', 'id']
         verbose_name = "Savol"
         verbose_name_plural = "2. Savollar"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(order__gte=1) & models.Q(order__lte=50), name='valid_order')
+        ]
 
     def __str__(self):
         return f"{self.test.title} - {self.text[:30]}..."
@@ -52,35 +57,96 @@ class AttestatsiyaAnswer(models.Model):
     def __str__(self):
         return self.text
 
-class AttestatsiyaResult(models.Model):
-    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='attestatsiya_results')
-    test = models.ForeignKey(AttestatsiyaTest, on_delete=models.CASCADE, related_name='results')
-    correct_answers = models.IntegerField(default=0)
-    total_questions = models.IntegerField(default=0)
-    percentage = models.FloatField(default=0.0)
-    started_at = models.DateTimeField(auto_now_add=True)
-    completed_at = models.DateTimeField(null=True, blank=True)
+class AttestatsiyaTestAttempt(BaseTestAttempt):
+    """Attestatsiya test topshirish urinishi"""
+    test = models.ForeignKey(AttestatsiyaTest, on_delete=models.CASCADE, related_name='attempts')
 
     class Meta:
-        verbose_name = "Test natijasi"
-        verbose_name_plural = "4. Test natijalari"
-        ordering = ['-completed_at']
+        verbose_name = "Test urinishi"
+        verbose_name_plural = "4. Test urinishlari"
+        ordering = ['-started_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['student', 'test'],
+                condition=models.Q(completed_at__isnull=True),
+                name='attestatsiya_one_open_attempt_per_student_test'
+            )
+        ]
 
     def __str__(self):
-        return f"{self.student.username} - {self.test.title} ({self.percentage}%)"
+        if self.is_submitted:
+            return f"{self.student.username} - {self.test.title} (Topshirilgan)"
+        return f"{self.student.username} - {self.test.title} (Jarayonda)"
 
-class AttestatsiyaStudentAnswer(models.Model):
-    result = models.ForeignKey(AttestatsiyaResult, on_delete=models.CASCADE, related_name='answers')
+class AttestatsiyaStudentAnswer(BaseStudentAnswer):
+    """Attestatsiya o'quvchi javobi"""
+    attempt = models.ForeignKey(AttestatsiyaTestAttempt, on_delete=models.CASCADE, related_name='student_answers')
     question = models.ForeignKey(AttestatsiyaQuestion, on_delete=models.CASCADE)
-    selected_option = models.CharField(max_length=20, null=True, blank=True)
-    is_correct = models.BooleanField(default=False)
+    selected_answer = models.ForeignKey(AttestatsiyaAnswer, on_delete=models.SET_NULL, null=True, blank=True)
 
     class Meta:
         verbose_name = "O'quvchi javobi"
         verbose_name_plural = "O'quvchi javoblari"
+        constraints = [
+            models.UniqueConstraint(fields=['attempt', 'question'], name='unique_attestatsiya_answer')
+        ]
 
     def __str__(self):
-        return f"Result {self.result.id} - Question {self.question.order}"
+        return f"{'✓' if self.is_correct else '✗'} {self.question.text[:50]}"
+
+class AttestatsiyaTestResult(BaseTestResult):
+    """Attestatsiya test natijasi"""
+    attempt = models.OneToOneField(AttestatsiyaTestAttempt, on_delete=models.CASCADE, related_name='result')
+
+    class Meta:
+        verbose_name = "Test natijasi"
+        verbose_name_plural = "5. Test natijalari"
+        ordering = ['-graded_at']
+
+    def __str__(self):
+        return f"{self.attempt.student.username} - {self.percentage}%"
+
+
+def create_attestatsiya_test_result(attempt):
+    """Attestatsiya test natijasini hisoblash va yaratish"""
+    from django.db import transaction
+    
+    with transaction.atomic():
+        # Barcha javoblarni olish
+        student_answers = attempt.student_answers.all()
+        total_questions = attempt.test.questions.count()
+        
+        # Hisoblash
+        correct_count = student_answers.filter(is_correct=True).count()
+        incorrect_count = student_answers.filter(is_correct=False).count()
+        unanswered_count = total_questions - student_answers.count()
+        
+        # Foiz hisoblash
+        percentage = (correct_count / total_questions * 100) if total_questions > 0 else 0
+        
+        # Ball hisoblash
+        score = 0
+        for answer in student_answers.filter(is_correct=True):
+            score += answer.question.points if hasattr(answer.question, 'points') else 1
+        
+        # TestAttempt ni yangilash
+        attempt.score = score
+        attempt.is_passed = percentage >= 60
+        attempt.save(update_fields=['score', 'is_passed'])
+        
+        # TestResult yaratish (yoki yangilash)
+        result, created = AttestatsiyaTestResult.objects.update_or_create(
+            attempt=attempt,
+            defaults={
+                'total_questions': total_questions,
+                'correct_count': correct_count,
+                'incorrect_count': incorrect_count,
+                'unanswered_count': unanswered_count,
+                'percentage': round(percentage, 2)
+            }
+        )
+        
+        return result
 
 class AttestatsiyaPurchase(models.Model):
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='purchased_attestatsiya_tests')
@@ -91,10 +157,11 @@ class AttestatsiyaPurchase(models.Model):
     class Meta:
         unique_together = ('student', 'test')
         verbose_name = "Test xaridi"
-        verbose_name_plural = "5. Test xaridlari"
+        verbose_name_plural = "6. Test xaridlari"
 
     def __str__(self):
-        return f"{self.student.username} bought {self.test.title}"
+        return f"{self.student.username} - {self.test.title}"
+
 
 class AttestatsiyaLesson(models.Model):
     test = models.OneToOneField(
@@ -115,7 +182,7 @@ class AttestatsiyaLesson(models.Model):
 
     class Meta:
         verbose_name = "Dars videosi"
-        verbose_name_plural = "6. Dars videolari"
+        verbose_name_plural = "7. Dars videolari"
 
     def __str__(self):
         return f"{self.test.title} — {self.title}"

@@ -18,7 +18,7 @@
                 <span class="text-lg font-bold text-gray-900 dark:text-white">
                     {% if test.price > 0 %}{{ test.price }} UZS{% else %}Bepul{% endif %}
                 </span>
-                <a href="{% url 'attestatsiya:test_detail' test.id %}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm">
+                <a href="{% url 'attestatsiya:student:test_detail' test.id %}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm">
                     Batafsil
                 </a>
             </div>

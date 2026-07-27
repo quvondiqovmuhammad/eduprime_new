@@ -1,100 +1,169 @@
 {% extends 'base.html' %}
-{% load static %}
+
+{% block title %}O'quvchi Paneli - EduPrime{% endblock %}
 
 {% block content %}
-<div class="container mx-auto px-4 py-8 max-w-6xl">
-    <!-- Sarlavha -->
-    <div class="text-center mb-12">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">O'zingizga kerakli yo'nalishni tanlang va sinovni boshlang</h1>
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    
+    <!-- Student Header & Stats -->
+    <div class="mb-8 flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">📚 Mening Testlarim</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Xush kelibsiz, {{ request.user.first_name|default:request.user.username }}! Test topshirish va natijalarni ko'rish.</p>
+        </div>
+
+        <div class="flex gap-4">
+            <div class="bg-white dark:bg-[#1e1e1e] px-6 py-3 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm text-center">
+                <span class="block text-2xl font-bold text-indigo-600">{{ total_tests_available }}</span>
+                <span class="text-xs text-gray-500 uppercase font-semibold">Mavjud Testlar</span>
+            </div>
+            <div class="bg-white dark:bg-[#1e1e1e] px-6 py-3 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm text-center">
+                <span class="block text-2xl font-bold text-green-500">{{ total_completed }}</span>
+                <span class="text-xs text-gray-500 uppercase font-semibold">Topshirilgan</span>
+            </div>
+        </div>
     </div>
 
-    <!-- Test Kategoriyalari Grid (Glassmorphism) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        <!-- 1. IELTS -->
-        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
-            <div class="w-14 h-14 rounded-2xl bg-indigo-100/80 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-xl mb-6">
-                IE
+    <!-- Search and Filters -->
+    <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 mb-6">
+        <form method="GET" action="{% url 'lms:student_dashboard' %}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2">
+                <input type="text" 
+                       name="q" 
+                       class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                       placeholder="Test nomi bo'yicha qidirish..."
+                       value="{{ search_query }}">
             </div>
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">IELTS</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-                Xalqaro ingliz tili imtihoniga tayyorgarlik uchun to'liq testlar.
-            </p>
-            <a href="#" class="text-indigo-600 dark:text-indigo-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
-                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-            </a>
-        </div>
-
-        <!-- 2. SAT -->
-        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
-            <div class="w-14 h-14 rounded-2xl bg-purple-100/80 dark:bg-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-xl mb-6">
-                SA
+            <div>
+                <select name="category" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Barcha fanlar</option>
+                    {% for code, name in categories %}
+                        <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>
+                            {{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
             </div>
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">SAT</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-                Matematika va Ingliz tili bo'yicha xalqaro standartlashtirilgan test.
-            </p>
-            <a href="#" class="text-purple-600 dark:text-purple-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
-                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-            </a>
-        </div>
-
-        <!-- 3. DTM (BMBA) -->
-        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
-            <div class="w-14 h-14 rounded-2xl bg-rose-100/80 dark:bg-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 font-bold text-xl mb-6">
-                DT
+            <div>
+                <button type="submit" class="w-full primary-btn py-2.5 px-6 rounded-xl">
+                    🔍 Qidirish
+                </button>
             </div>
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">DTM (BMBA)</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-                Oliy o'quv yurtlariga kirish uchun milliy standartdagi testlar.
-            </p>
-            <a href="#" class="text-rose-600 dark:text-rose-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
-                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-            </a>
-        </div>
-
-        <!-- 4. Milliy Sertifikat -->
-        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
-            <div class="w-14 h-14 rounded-2xl bg-amber-100/80 dark:bg-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold text-xl mb-6">
-                MS
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Milliy sertifikat</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-                O'qituvchilar va o'quvchilar uchun milliy baholash tizimi testlari.
-            </p>
-            <a href="#" class="text-amber-600 dark:text-amber-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
-                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-            </a>
-        </div>
-
-        <!-- 5. Attestatsiya -->
-        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
-            <div class="w-14 h-14 rounded-2xl bg-teal-100/80 dark:bg-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold text-xl mb-6">
-                AT
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Attestatsiya</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-                Pedagog kadrlar malakasini oshirish va attestatsiyadan o'tish testlari.
-            </p>
-            <a href="{% url 'attestatsiya:test_list' %}" class="text-teal-600 dark:text-teal-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
-                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-            </a>
-        </div>
-
-        <!-- 6. Umumiy Rivojlanish -->
-        <div class="relative bg-white/40 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-white/5 group cursor-pointer shadow-lg">
-            <div class="w-14 h-14 rounded-2xl bg-blue-100/80 dark:bg-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-xl mb-6">
-                UR
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Umumiy rivojlanish</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-                Mantiqiy, IQ va umumiy dunyoqarashni kengaytiruvchi qiziqarli testlar.
-            </p>
-            <a href="#" class="text-blue-600 dark:text-blue-400 font-medium text-sm inline-flex items-center group-hover:underline mt-auto">
-                Boshlash <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-            </a>
-        </div>
-        
+        </form>
     </div>
+
+    <!-- Tests Grid -->
+    {% if tests %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {% for test in tests %}
+                <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                    {% if test.cover_image %}
+                        <img src="{{ test.cover_image.url }}" class="w-full h-48 object-cover" alt="{{ test.title }}">
+                    {% else %}
+                        <div class="w-full h-48 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                            <span class="text-6xl">📝</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="p-6">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white flex-1">{{ test.title }}</h3>
+                            <span class="badge bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-1 rounded-full dark:bg-indigo-900/30 dark:text-indigo-400">
+                                {{ test.get_category_display }}
+                            </span>
+                        </div>
+                        
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
+                            {{ test.description|truncatewords:15 }}
+                        </p>
+
+                        <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
+                            <span class="flex items-center gap-1">
+                                <i class="far fa-clock"></i>
+                                {{ test.duration_minutes }} daq.
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <i class="far fa-question-circle"></i>
+                                {{ test.questions_count }} savol
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
+                            <div>
+                                {% if test.price == 0 %}
+                                    <span class="text-lg font-bold text-green-600">Bepul</span>
+                                {% else %}
+                                    <span class="text-lg font-bold text-indigo-600">{{ test.price|intcomma }} UZS</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                {% if test.has_attempted %}
+                                    <a href="{% url 'lms:student_result' test.id %}" 
+                                       class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                                        ✅ Natija
+                                    </a>
+                                {% elif test.has_purchased or test.price == 0 %}
+                                    <a href="{% url 'lms:student_take_test' test.id %}" 
+                                       class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                                        🚀 Boshlash
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'lms:student_purchase' test.id %}" 
+                                       class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                                        💳 Sotib olish
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if tests.has_other_pages %}
+            <nav class="flex justify-center items-center gap-2">
+                {% if tests.has_previous %}
+                    <a href="?page=1&q={{ search_query }}&category={{ category_filter }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                    <a href="?page={{ tests.previous_page_number }}&q={{ search_query }}&category={{ category_filter }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                {% endif %}
+
+                {% for num in tests.paginator.page_range %}
+                    {% if tests.number == num %}
+                        <span class="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold">{{ num }}</span>
+                    {% elif num > tests.number|add:'-3' and num < tests.number|add:'3' %}
+                        <a href="?page={{ num }}&q={{ search_query }}&category={{ category_filter }}" 
+                           class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            {{ num }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if tests.has_next %}
+                    <a href="?page={{ tests.next_page_number }}&q={{ search_query }}&category={{ category_filter }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a href="?page={{ tests.paginator.num_pages }}&q={{ search_query }}&category={{ category_filter }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-12 text-center">
+            <div class="text-6xl mb-4">📭</div>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Testlar topilmadi</h3>
+            <p class="text-gray-600 dark:text-gray-400">Hozircha mavjud testlar yo'q. Keyinroq qayta tekshiring.</p>
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

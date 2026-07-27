@@ -1,8 +1,8 @@
 from django.contrib import admin
 from .models import (
     AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaAnswer, 
-    AttestatsiyaResult, AttestatsiyaStudentAnswer, 
-    AttestatsiyaPurchase, AttestatsiyaLesson
+    AttestatsiyaTestAttempt, AttestatsiyaStudentAnswer, 
+    AttestatsiyaTestResult, AttestatsiyaLesson
 )
 
 class AnswerInline(admin.TabularInline):
@@ -15,13 +15,24 @@ class QuestionAdmin(admin.ModelAdmin):
     inlines = [AnswerInline]
 
 class TestAdmin(admin.ModelAdmin):
-    list_display = ['title', 'subject_name', 'author', 'price', 'time_limit', 'status', 'is_active']
-    list_filter = ['subject_name', 'status', 'is_active']
+    list_display = ['title', 'subject_name', 'author', 'price', 'time_limit', 'status']
+    list_filter = ['subject_name', 'status']
     search_fields = ['title', 'subject_name']
+
+class TestAttemptAdmin(admin.ModelAdmin):
+    list_display = ['student', 'test', 'started_at', 'completed_at', 'score', 'is_passed', 'is_submitted']
+    list_filter = ['test', 'is_submitted', 'is_passed']
+    search_fields = ['student__username', 'test__title']
+    readonly_fields = ['started_at']
+
+class TestResultAdmin(admin.ModelAdmin):
+    list_display = ['attempt', 'percentage', 'correct_count', 'incorrect_count', 'graded_at']
+    list_filter = ['percentage']
+    search_fields = ['attempt__student__username', 'attempt__test__title']
 
 admin.site.register(AttestatsiyaTest, TestAdmin)
 admin.site.register(AttestatsiyaQuestion, QuestionAdmin)
-admin.site.register(AttestatsiyaResult)
+admin.site.register(AttestatsiyaTestAttempt, TestAttemptAdmin)
 admin.site.register(AttestatsiyaStudentAnswer)
-admin.site.register(AttestatsiyaPurchase)
+admin.site.register(AttestatsiyaTestResult, TestResultAdmin)
 admin.site.register(AttestatsiyaLesson)

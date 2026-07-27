@@ -36,6 +36,14 @@ class AttestatsiyaTestForm(forms.ModelForm):
         else:
             self.fields['subject_name'].choices = [('', 'Fan kiritilmagan (Adminga murojaat qiling)')]
 
+    def clean_cover_image(self):
+        image = self.cleaned_data.get('cover_image')
+        if image:
+            if not image.content_type.startswith('image/'):
+                raise forms.ValidationError("Faqat rasm fayllari (JPEG, PNG, WEBP) yuklash mumkin.")
+            if image.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("Rasm hajmi 5MB dan oshmasligi kerak.")
+        return image
 
 class AttestatsiyaQuestionForm(forms.ModelForm):
     class Meta:
@@ -46,6 +54,15 @@ class AttestatsiyaQuestionForm(forms.ModelForm):
             'order': forms.NumberInput(attrs={'class': 'w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500'}),
             'image': forms.FileInput(attrs={'class': 'w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100'}),
         }
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image:
+            if not image.content_type.startswith('image/'):
+                raise forms.ValidationError("Faqat rasm fayllari (JPEG, PNG, WEBP) yuklash mumkin.")
+            if image.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("Rasm hajmi 5MB dan oshmasligi kerak.")
+        return image
 
 class AttestatsiyaAnswerForm(forms.ModelForm):
     class Meta:

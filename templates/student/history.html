@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Testlar Tarixi - EduPrime{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">📊 Mening Testlar Tarixi</h1>
+        <p class="text-gray-500 dark:text-gray-400">Barcha topshirilgan testlar ro'yxati</p>
+    </div>
+
+    {% if attempts %}
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400 text-sm uppercase">
+                            <th class="px-6 py-4 font-semibold">#</th>
+                            <th class="px-6 py-4 font-semibold">Test Nomi</th>
+                            <th class="px-6 py-4 font-semibold">Kategoriya</th>
+                            <th class="px-6 py-4 font-semibold">Sana</th>
+                            <th class="px-6 py-4 font-semibold">Ball</th>
+                            <th class="px-6 py-4 font-semibold">Foiz</th>
+                            <th class="px-6 py-4 font-semibold">Natija</th>
+                            <th class="px-6 py-4 font-semibold text-center">Harakat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                        {% for attempt in attempts %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/20 transition-colors">
+                                <td class="px-6 py-4">
+                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ forloop.counter }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-gray-900 dark:text-gray-100">{{ attempt.test.title }}</div>
+                                    <div class="text-xs text-gray-500 mt-1">{{ attempt.test.duration_minutes }} daqiqa</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="badge bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-1 rounded-full dark:bg-indigo-900/30 dark:text-indigo-400">
+                                        {{ attempt.test.get_category_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
+                                    {{ attempt.completed_at|date:"d.m.Y H:i" }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-sm font-bold text-gray-900 dark:text-white">{{ attempt.score }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <strong class="text-sm {% if attempt.is_passed %}text-green-600{% else %}text-red-600{% endif %}">
+                                        {{ attempt.result.percentage }}%
+                                    </strong>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {% if attempt.is_passed %}
+                                        <span class="badge bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-1 rounded-full dark:bg-green-900/30 dark:text-green-400">
+                                            ✅ O'tdi
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-1 rounded-full dark:bg-red-900/30 dark:text-red-400">
+                                            ❌ O'tmadi
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <a href="{% url 'lms:student_result' attempt.id %}" 
+                                       class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                                        <i class="fas fa-eye"></i>
+                                        Batafsil
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if attempts.has_other_pages %}
+            <nav class="flex justify-center items-center gap-2 mt-8">
+                {% if attempts.has_previous %}
+                    <a href="?page=1" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                    <a href="?page={{ attempts.previous_page_number }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                {% endif %}
+
+                {% for num in attempts.paginator.page_range %}
+                    {% if attempts.number == num %}
+                        <span class="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold">{{ num }}</span>
+                    {% elif num > attempts.number|add:'-3' and num < attempts.number|add:'3' %}
+                        <a href="?page={{ num }}" 
+                           class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            {{ num }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if attempts.has_next %}
+                    <a href="?page={{ attempts.next_page_number }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a href="?page={{ attempts.paginator.num_pages }}" 
+                       class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-white/80">Jami Testlar</p>
+                        <p class="text-4xl font-bold mt-1">{{ attempts.paginator.count }}</p>
+                    </div>
+                    <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
+                        <i class="fas fa-clipboard-list text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-white/80">O'tgan Testlar</p>
+                        <p class="text-4xl font-bold mt-1">
+                            {% with passed_count=0 %}
+                                {% for attempt in attempts %}
+                                    {% if attempt.is_passed %}{% with passed_count=passed_count|add:1 %}{% endwith %}{% endif %}
+                                {% endfor %}
+                                {{ passed_count }}
+                            {% endwith %}
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
+                        <i class="fas fa-check-circle text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-white/80">O'rtacha Foiz</p>
+                        <p class="text-4xl font-bold mt-1">
+                            {% with total_percentage=0 %}
+                                {% for attempt in attempts %}
+                                    {% with total_percentage=total_percentage|add:attempt.result.percentage %}{% endwith %}
+                                {% endfor %}
+                                {% if attempts.paginator.count > 0 %}
+                                    {{ total_percentage|floatform:1|div:attempts.paginator.count }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            {% endwith %}%
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
+                        <i class="fas fa-chart-line text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-12 text-center">
+            <div class="text-6xl mb-4">📭</div>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Hali test topshirilmagan</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">Test topshirish uchun mavjud testlar ro'yxatini ko'ring.</p>
+            <a href="{% url 'lms:student_dashboard' %}" class="primary-btn px-6 py-3 rounded-xl inline-block">
+                📚 Testlar ro'yxati
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

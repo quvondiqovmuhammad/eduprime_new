@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Test Natijasi - EduPrime{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Result Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h2 class="mb-3">{{ test.title }}</h2>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <div class="display-1 {% if result.percentage >= 60 %}text-success{% else %}text-danger{% endif %}">
+                                {{ result.percentage }}%
+                            </div>
+                            <p class="lead">{% if result.percentage >= 60 %}✅ O'tdingiz!{% else %}❌ O'tmadingiz{% endif %}</p>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body">
+                                            <h3>{{ result.correct_count }}</h3>
+                                            <p class="mb-0">To'g'ri</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card bg-danger text-white">
+                                        <div class="card-body">
+                                            <h3>{{ result.incorrect_count }}</h3>
+                                            <p class="mb-0">Noto'g'ri</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card bg-warning text-dark">
+                                        <div class="card-body">
+                                            <h3>{{ result.unanswered_count }}</h3>
+                                            <p class="mb-0">Javob berilmagan</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <p class="mb-1"><strong>Jami savollar:</strong> {{ result.total_questions }}</p>
+                                <p class="mb-1"><strong>Ball:</strong> {{ attempt.score }}</p>
+                                <p class="mb-0"><strong>Vaqt:</strong> {{ attempt.completed_at|date:"d.m.Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Answers -->
+            <div class="card">
+                <div class="card-header">
+                    <h4>📝 Batafsil Javoblar</h4>
+                </div>
+                <div class="card-body">
+                    {% for item in questions_with_answers %}
+                        <div class="card mb-3 {% if item.is_correct %}border-success{% else %}border-danger{% endif %}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h5 class="card-title">
+                                            {{ forloop.counter }}. {{ item.question.text }}
+                                            {% if item.question.image %}
+                                                <br><img src="{{ item.question.image.url }}" class="img-fluid mt-2" style="max-height: 200px;">
+                                            {% endif %}
+                                        </h5>
+                                        
+                                        <div class="mt-3">
+                                            <p class="mb-2"><strong>Sizning javobingiz:</strong></p>
+                                            {% if item.selected_answer %}
+                                                <span class="badge {% if item.is_correct %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                                    {{ item.selected_answer.text }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary fs-6">Javob berilmagan</span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        {% if not item.is_correct %}
+                                            <div class="mt-2">
+                                                <p class="mb-1"><strong>To'g'ri javob:</strong></p>
+                                                <span class="badge bg-success fs-6">{{ item.correct_answer.text }}</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="ms-3">
+                                        {% if item.is_correct %}
+                                            <span class="display-4">✅</span>
+                                        {% else %}
+                                            <span class="display-4">❌</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-4 text-center">
+                <a href="{% url 'attestatsiya:student:available_tests' %}" class="btn btn-primary btn-lg">
+                    📚 Boshqa Testlar
+                </a>
+                {% if request.user.user_type == 'student' %}
+                    <a href="{% url 'attestatsiya:student:history' %}" class="btn btn-secondary btn-lg ms-2">
+                        📊 Tarix
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

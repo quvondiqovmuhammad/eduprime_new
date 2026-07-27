@@ -52,7 +52,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for test in teacher_tests %}
-        <a href="{% url 'attestatsiya:test_detail' test.id %}" class="group bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-md transition-all">
+        <a href="{% url 'attestatsiya:student:test_detail' test.id %}" class="group bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-md transition-all">
             <div class="aspect-video bg-gray-100 dark:bg-gray-800 overflow-hidden relative">
                 {% if test.cover_image %}
                     <img src="{{ test.cover_image.url }}" alt="{{ test.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">

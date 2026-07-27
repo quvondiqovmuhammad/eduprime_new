@@ -129,14 +129,22 @@ def dashboard_dispatcher(request):
         
     return redirect('users:home')
 
+from attestatsiya.models import AttestatsiyaTestAttempt, AttestatsiyaTestResult
+
 @login_required
 def student_dashboard(request):
-    """O'quvchilar uchun asosiy testlar katalogi (6 ta kartochka)"""
+    """O'quvchilar uchun asosiy testlar katalogi (6 ta kartochka) va natijalar"""
     # Xavfsizlik tekshiruvi
     if request.user.user_type != 'student':
         return redirect('users:dashboard_dispatcher')
-        
-    return render(request, 'student/dashboard.html')
+    
+    # Get recent test attempts with results
+    recent_attempts = AttestatsiyaTestAttempt.objects.filter(
+        student=request.user,
+        is_submitted=True
+    ).select_related('test', 'result').order_by('-completed_at')[:5]
+    
+    return render(request, 'student/dashboard.html', {'recent_attempts': recent_attempts})
 
 # ==========================================
 # GOOGLE AUTHENTICATION LOGIC
@@ -235,7 +243,7 @@ def google_callback(request):
         return redirect('users:login')
 
 from django.db.models import Count, Sum
-from attestatsiya.models import AttestatsiyaTest, AttestatsiyaResult, AttestatsiyaPurchase
+from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt, AttestatsiyaTestResult, AttestatsiyaPurchase
 
 @login_required
 def teacher_dashboard_view(request):
@@ -246,12 +254,15 @@ def teacher_dashboard_view(request):
 
     # Ustozga biriktirilgan testlarni olish
     my_tests = AttestatsiyaTest.objects.filter(author=request.user).annotate(
-        total_attempts=Count('results')
+        total_attempts=Count('attempts')
     ).order_by('-created_at')
 
     # Umumiy statistika
     total_tests_count = my_tests.count()
-    total_students_count = AttestatsiyaResult.objects.filter(test__author=request.user).values('student').distinct().count()
+    total_students_count = AttestatsiyaTestAttempt.objects.filter(
+        test__author=request.user,
+        is_submitted=True
+    ).values('student').distinct().count()
 
     # New analytics
     active_tests_count = my_tests.filter(status='active').count()
@@ -275,12 +286,15 @@ def teacher_test_results_view(request, test_id):
     # Ensure the test belongs to the logged-in teacher
     test = get_object_or_404(AttestatsiyaTest, id=test_id, author=request.user)
 
-    # Get all results for this test, ordered by highest percentage
-    results = AttestatsiyaResult.objects.filter(test=test).select_related('student').order_by('-percentage', '-completed_at')
+    # Get all test attempts with results for this test
+    attempts = AttestatsiyaTestAttempt.objects.filter(
+        test=test,
+        is_submitted=True
+    ).select_related('student', 'result').order_by('-result__percentage', '-completed_at')
 
     context = {
         'test': test,
-        'results': results,
+        'attempts': attempts,
     }
     return render(request, 'teacher/test_results.html', context)
 
@@ -294,7 +308,6 @@ def public_teacher_profile_view(request, username):
     # Fetch only active tests created by this teacher
     teacher_tests = AttestatsiyaTest.objects.filter(
         author=teacher,
-        is_active=True,
         status='active'
     ).order_by('-id')
 

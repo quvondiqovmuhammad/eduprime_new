@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'attestatsiya',
     'umumiy',
     'full_test',
+    'core',
 ]
 
 MIDDLEWARE = [

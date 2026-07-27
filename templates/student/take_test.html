@@ -1,0 +1,470 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ test.title }} - EduPrime{% endblock %}
+
+{% block extra_css %}
+<style>
+.question-container {
+    display: none;
+}
+.question-container.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.answer-option {
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+.answer-option:hover {
+    background-color: rgba(79, 70, 229, 0.05);
+    border-color: rgba(79, 70, 229, 0.2);
+}
+.answer-option.selected {
+    background-color: rgba(79, 70, 229, 0.1);
+    border-color: #4F46E5;
+}
+.timer-display {
+    font-size: 1.5rem;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+}
+.timer-warning {
+    color: #dc3545;
+    animation: pulse 1s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.question-nav-btn {
+    min-width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.question-nav-btn.answered {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+}
+.question-nav-btn.current {
+    background: linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+}
+.question-nav-btn.unanswered {
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+html.dark .question-nav-btn.unanswered {
+    background-color: #374151;
+    color: #9ca3af;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+    
+    <!-- Sticky Header with Timer -->
+    <div class="sticky top-4 z-40 mb-6">
+        <div class="bg-white/80 dark:bg-[#1e1e1e]/80 backdrop-blur-xl border border-gray-200 dark:border-gray-800 rounded-2xl shadow-lg p-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ test.title }}</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Savol <span id="currentQuestionNum">1</span> / {{ total_questions }}
+                    </p>
+                </div>
+                <div class="text-right">
+                    <div class="timer-display" id="timer">⏱ 00:00:00</div>
+                    <p class="text-xs text-gray-500 mt-1">Qolgan vaqt</p>
+                </div>
+            </div>
+            <div class="progress mt-3 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div class="progress-bar h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-500" 
+                     id="progressBar" 
+                     role="progressbar" 
+                     style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Question Navigation Sidebar -->
+        <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-4 sticky top-40">
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white mb-3">Savollar</h3>
+                <div class="grid grid-cols-5 lg:grid-cols-4 gap-2" id="questionNav">
+                    {% for question in questions %}
+                        <button class="question-nav-btn unanswered" 
+                                data-question-id="{{ question.id }}"
+                                onclick="showQuestion({{ question.id }})">
+                            {{ forloop.counter }}
+                        </button>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 mb-2">
+                        <div class="w-4 h-4 rounded bg-gradient-to-r from-indigo-600 to-purple-600"></div>
+                        <span>Joriy</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 mb-2">
+                        <div class="w-4 h-4 rounded bg-gradient-to-r from-green-500 to-green-600"></div>
+                        <span>Javob berilgan</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                        <div class="w-4 h-4 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <span>Javob berilmagan</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div class="lg:col-span-3">
+            <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 md:p-8">
+                <form id="testForm">
+                    {% csrf_token %}
+                    
+                    {% for question in questions %}
+                    <div class="question-container {% if forloop.first %}active{% endif %}" 
+                         id="question-{{ question.id }}"
+                         data-question-id="{{ question.id }}">
+                        
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
+                                {{ forloop.counter }}. {{ question.text|safe }}
+                            </h3>
+                            
+                            {% if question.image %}
+                                <div class="mb-4">
+                                    <img src="{{ question.image.url }}" 
+                                         class="img-fluid rounded-xl" 
+                                         alt="Savol rasmi" 
+                                         style="max-height: 400px; width: 100%; object-fit: contain;">
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="space-y-3">
+                            {% for answer in question.answers.all %}
+                                <label class="answer-option flex items-center p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+                                       data-answer-id="{{ answer.id }}">
+                                    <input type="radio" 
+                                           name="question_{{ question.id }}" 
+                                           value="{{ answer.id }}" 
+                                           class="w-5 h-5 text-indigo-600 focus:ring-indigo-500 focus:ring-2"
+                                           onchange="selectAnswer({{ question.id }}, {{ answer.id }})">
+                                    <span class="ml-3 text-gray-900 dark:text-white font-medium">{{ answer.text|safe }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-8 flex justify-between items-center">
+                            {% if not forloop.first %}
+                                <button type="button" 
+                                        class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white font-semibold rounded-xl transition-colors"
+                                        onclick="previousQuestion()">
+                                    ← Oldingi
+                                </button>
+                            {% else %}
+                                <div></div>
+                            {% endif %}
+                            
+                            {% if forloop.last %}
+                                <button type="button" 
+                                        class="px-8 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-xl"
+                                        onclick="showSubmitModal()">
+                                    ✅ Testni Tugatish
+                                </button>
+                            {% else %}
+                                <button type="button" 
+                                        class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all shadow-lg hover:shadow-xl"
+                                        onclick="nextQuestion()">
+                                    Keyingi →
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white dark:bg-gray-800 rounded-2xl shadow-2xl">
+            <div class="modal-header border-b border-gray-200 dark:border-gray-700">
+                <h5 class="modal-title text-xl font-bold text-gray-900 dark:text-white">⚠️ Testni Tugatish</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-6">
+                <p class="text-gray-700 dark:text-gray-300 mb-4">Haqiqatan ham testni tugatmoqchimisiz?</p>
+                <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-4">
+                    <p class="text-sm text-amber-800 dark:text-amber-300">
+                        <strong>⚠️ Ogohlantirish:</strong> Testni tugatganingizdan keyin javoblarni o'zgartira olmaysiz!
+                    </p>
+                </div>
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                    <p class="text-sm text-blue-800 dark:text-blue-300">
+                        <strong>Javoblar holati:</strong><br>
+                        Javob berilgan: <span id="answeredCount" class="font-bold">0</span> / {{ total_questions }}<br>
+                        Javob berilmagan: <span id="unansweredCount" class="font-bold text-red-600">{{ total_questions }}</span>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer border-t border-gray-200 dark:border-gray-700 p-4">
+                <button type="button" class="px-6 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white font-semibold rounded-xl transition-colors" data-bs-dismiss="modal">
+                    Bekor qilish
+                </button>
+                <button type="button" class="px-6 py-2.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-xl transition-all shadow-lg" onclick="confirmSubmit()">
+                    ✅ Ha, Tugatish
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Timer data
+const timerData = {{ timer_data|safe }};
+const durationMinutes = timerData.duration_minutes;
+const deadline = new Date(timerData.deadline);
+let currentQuestion = null;
+const totalQuestions = {{ total_questions }};
+const answers = {};
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    updateTimer();
+    setInterval(updateTimer, 1000);
+    
+    // Auto-save har 30 sekundda
+    setInterval(autoSave, 30000);
+    
+    // MathJax render
+    if (window.MathJax) {
+        MathJax.typesetPromise();
+    }
+});
+
+// Timer funksiyasi
+function updateTimer() {
+    const now = new Date();
+    const diff = deadline - now;
+    
+    if (diff <= 0) {
+        document.getElementById('timer').textContent = '⏰ VAQT TUGADI!';
+        document.getElementById('timer').classList.add('timer-warning');
+        setTimeout(autoSubmit, 1000);
+        return;
+    }
+    
+    const hours = Math.floor(diff / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    
+    document.getElementById('timer').textContent = 
+        `⏱ ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    // Qolgan vaqt 10% dan kam bo'lsa, ogohlantirish
+    const totalSeconds = durationMinutes * 60;
+    const remainingPercent = (diff / 1000) / totalSeconds;
+    
+    if (remainingPercent < 0.1) {
+        document.getElementById('timer').classList.add('timer-warning');
+    }
+}
+
+// Savolni ko'rsatish
+function showQuestion(questionId) {
+    // Barcha savollarni yashirish
+    document.querySelectorAll('.question-container').forEach(q => {
+        q.classList.remove('active');
+    });
+    
+    // Tanlangan savolni ko'rsatish
+    document.getElementById(`question-${questionId}`).classList.add('active');
+    
+    // Navigatsiya tugmalarini yangilash
+    document.querySelectorAll('.question-nav-btn').forEach(btn => {
+        btn.classList.remove('current');
+        const qId = parseInt(btn.dataset.questionId);
+        
+        if (answers[qId]) {
+            btn.classList.add('answered');
+            btn.classList.remove('unanswered');
+        } else {
+            btn.classList.remove('answered');
+            btn.classList.add('unanswered');
+        }
+        
+        if (qId === questionId) {
+            btn.classList.add('current');
+            btn.classList.remove('unanswered');
+        }
+    });
+    
+    currentQuestion = questionId;
+    
+    // Savol raqamini topish
+    const questions = Array.from(document.querySelectorAll('.question-container'));
+    const index = questions.findIndex(q => q.dataset.questionId === String(questionId));
+    document.getElementById('currentQuestionNum').textContent = index + 1;
+    
+    // Progress bar
+    const progress = ((index + 1) / totalQuestions) * 100;
+    document.getElementById('progressBar').style.width = `${progress}%`;
+    
+    // MathJax qayta render
+    if (window.MathJax) {
+        MathJax.typesetPromise([document.getElementById(`question-${questionId}`)]).catch((err) => console.log('MathJax error:', err));
+    }
+}
+
+// Oldingi savol
+function previousQuestion() {
+    const questions = Array.from(document.querySelectorAll('.question-container'));
+    const currentIndex = questions.findIndex(q => q.classList.contains('active'));
+    
+    if (currentIndex > 0) {
+        const prevQuestionId = questions[currentIndex - 1].dataset.questionId;
+        showQuestion(parseInt(prevQuestionId));
+    }
+}
+
+// Keyingi savol
+function nextQuestion() {
+    const questions = Array.from(document.querySelectorAll('.question-container'));
+    const currentIndex = questions.findIndex(q => q.classList.contains('active'));
+    
+    if (currentIndex < questions.length - 1) {
+        const nextQuestionId = questions[currentIndex + 1].dataset.questionId;
+        showQuestion(parseInt(nextQuestionId));
+    }
+}
+
+// Javobni tanlash
+function selectAnswer(questionId, answerId) {
+    answers[questionId] = answerId;
+    
+    // UI ni yangilash
+    document.querySelectorAll(`#question-${questionId} .answer-option`).forEach(opt => {
+        opt.classList.remove('selected');
+    });
+    document.querySelector(`#question-${questionId} .answer-option[data-answer-id="${answerId}"]`).classList.add('selected');
+    
+    // Navigatsiya tugmasini yangilash
+    const navBtn = document.querySelector(`.question-nav-btn[data-question-id="${questionId}"]`);
+    if (navBtn) {
+        navBtn.classList.add('answered');
+        navBtn.classList.remove('unanswered');
+    }
+    
+    updateAnswerCount();
+}
+
+// Javoblar sonini yangilash
+function updateAnswerCount() {
+    const answered = Object.keys(answers).length;
+    document.getElementById('answeredCount').textContent = answered;
+    document.getElementById('unansweredCount').textContent = totalQuestions - answered;
+}
+
+// Auto-save
+function autoSave() {
+    if (Object.keys(answers).length === 0) return;
+    
+    fetch("{% url 'lms:student_submit_test' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            test_id: {{ test.id }},
+            answers: answers
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              console.log('Avto-saqlandi');
+          }
+      });
+}
+
+// Submit modalni ko'rsatish
+function showSubmitModal() {
+    updateAnswerCount();
+    const modal = new bootstrap.Modal(document.getElementById('submitModal'));
+    modal.show();
+}
+
+// Testni yuborish
+function confirmSubmit() {
+    const submitBtn = document.querySelector('#submitModal .btn-success');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Yuborilmoqda...';
+    
+    fetch("{% url 'lms:student_submit_test' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            test_id: {{ test.id }},
+            answers: answers
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              window.location.href = data.redirect_url;
+          } else {
+              alert('Xatolik: ' + data.error);
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = '✅ Ha, Tugatish';
+          }
+      }).catch(error => {
+          alert('Xatolik yuz berdi: ' + error);
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '✅ Ha, Tugatish';
+      });
+}
+
+// Vaqt tugaganda avtomatik yuborish
+function autoSubmit() {
+    if (Object.keys(answers).length > 0) {
+        confirmSubmit();
+    } else {
+        fetch("{% url 'lms:student_submit_test' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                test_id: {{ test.id }},
+                answers: {}
+            })
+        }).then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  window.location.href = data.redirect_url;
+              }
+          });
+    }
+}
+</script>
+{% endblock %}
