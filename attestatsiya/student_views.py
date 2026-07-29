@@ -91,8 +91,34 @@ def test_purchase_view(request, test_id):
     
     test = get_object_or_404(AttestatsiyaTest, id=test_id, status='active')
     
-    # Bepul test bo'lsa, to'g'ridan-to'g'ri testga yo'naltirish
+    # Avval tugallangan attemptni qidirish
+    existing_attempt = AttestatsiyaTestAttempt.objects.filter(
+        student=request.user,
+        test=test,
+        is_submitted=True,
+        completed_at__isnull=False
+    ).first()
+    if existing_attempt:
+        messages.info(request, "Siz bu testni allaqachon topshirgansiz. Natijangizni ko'rish uchun pastga boring.")
+        return redirect('attestatsiya:student:test_result', attempt_id=existing_attempt.id)
+    
+    # Faol (tugallanmagan) attemptni qidirish (agar oldin to'lab, testni yopib qo'ygan bo'lsa)
+    in_progress = AttestatsiyaTestAttempt.objects.filter(
+        student=request.user, 
+        test=test, 
+        is_submitted=False
+    ).first()
+    if in_progress:
+        return redirect('attestatsiya:student:take_test', test_id=test.id)
+    
+    # Bepul test bo'lsa, attempt yaratish va yo'naltirish
     if test.price == 0:
+        AttestatsiyaTestAttempt.objects.create(
+            student=request.user,
+            test=test,
+            is_submitted=False,
+            started_at=timezone.now()
+        )
         messages.success(request, "Bu test bepul! Testni boshlashingiz mumkin.")
         return redirect('attestatsiya:student:take_test', test_id=test.id)
     
@@ -139,6 +165,14 @@ def test_purchase_view(request, test_id):
                 description=f"Attestatsiya test sotib olindi: {test.title}"
             )
             
+            # Attempt yaratish (faqat to'lov muvaffaqiyatli bo'lgandan keyin)
+            AttestatsiyaTestAttempt.objects.create(
+                student=request.user,
+                test=test,
+                is_submitted=False,
+                started_at=timezone.now()
+            )
+            
             messages.success(
                 request,
                 f"Test muvaffaqiyatli sotib olindi! Endi testni topshirishingiz mumkin."
@@ -171,13 +205,16 @@ def take_test_view(request, test_id):
         messages.info(request, "Siz bu testni allaqachon topshirgansiz. Natijangizni ko'rish uchun pastga boring.")
         return redirect('attestatsiya:student:test_result', attempt_id=existing_attempt.id)
     
-    # Faol (tugallanmagan) attemptni qidirish yoki yangisini yaratish
-    attempt, created = AttestatsiyaTestAttempt.objects.get_or_create(
+    # Faol attemptni qidirish (bu faqat test_purchase_view da yaratiladi)
+    attempt = AttestatsiyaTestAttempt.objects.filter(
         student=request.user,
         test=test,
-        is_submitted=False,
-        defaults={'started_at': timezone.now()}
-    )
+        is_submitted=False
+    ).first()
+    
+    if not attempt:
+        messages.warning(request, "Siz bu testni hali boshlamagansiz yoki to'lov qilinmagan.")
+        return redirect('attestatsiya:student:available_tests')
     
     # Barcha savollarni va javoblarni olish
     questions = test.questions.all().prefetch_related('answers')
@@ -234,9 +271,10 @@ def submit_test_view(request):
         if attempt.is_submitted:
             return JsonResponse({'error': 'Test allaqachon topshirilgan'}, status=400)
         
-        # Deadline tekshiruvi
+        # Deadline tekshiruvi (10 soniya grace period bilan)
         deadline = attempt.started_at + timezone.timedelta(minutes=test.time_limit)
         is_late = timezone.now() > deadline
+        is_expired = timezone.now() > (deadline + timezone.timedelta(seconds=10))
         
         # Barcha savollarni olish
         all_questions = test.questions.all()
@@ -244,34 +282,36 @@ def submit_test_view(request):
         
         # Javoblarni saqlash va tekshirish
         with transaction.atomic():
-            for question_id_str, answer_id in answers.items():
-                question_id = int(question_id_str)
-                question = question_dict.get(str(question_id))
-                
-                if not question:
-                    continue
-                
-                # Javobni olish
-                selected_answer = AttestatsiyaAnswer.objects.filter(id=answer_id, question=question).first()
-                
-                # To'g'ri javobni aniqlash (server tomonda!)
-                correct_answer = question.answers.filter(is_correct=True).first()
-                is_correct = selected_answer and selected_answer.id == correct_answer.id if correct_answer else False
-                
-                # StudentAnswer yaratish yoki yangilash
-                AttestatsiyaStudentAnswer.objects.update_or_create(
-                    attempt=attempt,
-                    question=question,
-                    defaults={
-                        'selected_answer': selected_answer,
-                        'is_correct': is_correct
-                    }
-                )
+            if not is_expired:
+                for question_id_str, answer_id in answers.items():
+                    question_id = int(question_id_str)
+                    question = question_dict.get(str(question_id))
+                    
+                    if not question:
+                        continue
+                    
+                    # Javobni olish
+                    selected_answer = AttestatsiyaAnswer.objects.filter(id=answer_id, question=question).first()
+                    
+                    # To'g'ri javobni aniqlash (server tomonda!)
+                    correct_answer = question.answers.filter(is_correct=True).first()
+                    is_correct = selected_answer and selected_answer.id == correct_answer.id if correct_answer else False
+                    
+                    # StudentAnswer yaratish yoki yangilash
+                    AttestatsiyaStudentAnswer.objects.update_or_create(
+                        attempt=attempt,
+                        question=question,
+                        defaults={
+                            'selected_answer': selected_answer,
+                            'is_correct': is_correct
+                        }
+                    )
             
             # TestAttempt ni yakunlash
             attempt.completed_at = timezone.now()
             attempt.is_submitted = True
-            attempt.save(update_fields=['completed_at', 'is_submitted'])
+            attempt.is_late = is_late
+            attempt.save(update_fields=['completed_at', 'is_submitted', 'is_late'])
             
             # TestResult yaratish
             result = create_attestatsiya_test_result(attempt)

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="max-w-4xl mx-auto">
     <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">✏️ Foydalanuvchini Tahrirlash</h1>
-    
+
     <div class="solid-card p-8">
         <form method="POST">
             {% csrf_token %}
@@ -92,12 +92,24 @@
                         </div>
                     </label>
                     
+                    {% if is_superuser %}
                     <label class="cursor-pointer">
                         <input type="radio" name="user_type" value="admin" {% if target_user.user_type == 'admin' %}checked{% endif %} class="hidden peer">
                         <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
                             <div class="text-center">
                                 <div class="text-2xl mb-2">👨‍💼</div>
                                 <p class="text-sm font-semibold text-slate-900 dark:text-white">Admin</p>
+                            </div>
+                        </div>
+                    </label>
+                    {% endif %}
+                    
+                    <label class="cursor-pointer">
+                        <input type="radio" name="user_type" value="finance" {% if target_user.user_type == 'finance' %}checked{% endif %} class="hidden peer">
+                        <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
+                            <div class="text-center">
+                                <div class="text-2xl mb-2">💰</div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Moliya</p>
                             </div>
                         </div>
                     </label>
@@ -118,7 +130,7 @@
                             </div>
                         </div>
                     </label>
-                    
+
                     <label class="cursor-pointer">
                         <input type="radio" name="user_type" value="teacher" {% if target_user.user_type == 'teacher' %}checked{% endif %} class="hidden peer" {% if target_user.user_type == 'admin' %}disabled{% endif %}>
                         <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
@@ -150,29 +162,28 @@
                                    class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                         </div>
                         
-                        <div class="flex items-center">
-                            <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" 
-                                       name="can_manage_users" 
-                                       {% if target_user.admin_profile.can_manage_users %}checked{% endif %}
-                                       class="w-5 h-5 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-2 focus:ring-indigo-500">
-                                <div class="ml-3">
-                                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Foydalanuvchilarni boshqara oladi</span>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Foydalanuvchilarni ko'rish va tahrirlash huquqi</p>
-                                </div>
-                            </label>
-                        </div>
+                        <!-- Foydalanuvchilarni boshqara oladi checkbox removed -->
                     </div>
                 </div>
             </div>
             {% endif %}
             
+            <!-- Teacher role helper note -->
+            <div class="mb-6 flex items-start gap-3 p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl">
+                <i class="fas fa-info-circle text-amber-500 mt-0.5 flex-shrink-0"></i>
+                <p class="text-xs text-amber-600 dark:text-amber-400 leading-relaxed">
+                    <strong>Eslatma:</strong> Foydalanuvchini <em>Ustoz</em> roliga o'tkazganingizdan so'ng,
+                    fan/imtihon bo'yicha ruxsatlar alohida <a href="{% url 'boshqaruv:teacher_permissions' %}" class="underline font-semibold hover:opacity-80">Ustoz Ruxsatlari</a> sahifasida beriladi.
+                    Bu forma faqat rolning o'zini o'rnatadi.
+                </p>
+            </div>
+
             <!-- Actions -->
             <div class="flex gap-4">
                 <button type="submit" class="primary-btn px-8 py-3 text-lg font-semibold">
                     💾 Saqlash
                 </button>
-                <a href="{% url 'boshqaruv:user_list' %}" 
+                <a href="{% url 'boshqaruv:user_detail' target_user.pk %}"
                    class="px-8 py-3 text-lg font-semibold bg-slate-500/20 text-slate-400 border border-slate-500/30 rounded-full hover:bg-slate-500/30 transition-all">
                     ❌ Bekor qilish
                 </a>

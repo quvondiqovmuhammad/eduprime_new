@@ -49,6 +49,7 @@
                 </div>
 
                 <!-- Conditional Actions -->
+                {% if request.user.is_superuser or request.user.user_type == 'finance' %}
                 {% if target_user.user_type == 'student' %}
                     <!-- Deposit Form -->
                     <div class="bg-indigo-500/5 rounded-2xl p-6 border border-indigo-500/20">
@@ -97,8 +98,10 @@
                             </button>
                         </form>
                     </div>
-                    
-                {% else %}
+                {% endif %}
+                {% endif %}
+
+                {% if not request.user.is_superuser and request.user.user_type != 'finance' or target_user.user_type != 'student' and target_user.user_type != 'teacher' %}
                     <!-- Unsupported Role -->
                     <div class="bg-slate-500/5 rounded-2xl p-6 border border-slate-500/20 text-center">
                         <div class="text-4xl mb-4">🚫</div>

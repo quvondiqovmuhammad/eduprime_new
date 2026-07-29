@@ -14,19 +14,29 @@ def home_view(request):
     return render(request, 'home.html')
 
 def login_view(request):
-    if request.method == 'POST' and 'email' in request.POST:
-        email = request.POST.get('email', '').strip()
+    if request.method == 'POST' and 'login' in request.POST:
+        login_val = request.POST.get('login', '').strip()
         password = request.POST.get('password', '')
         
+        from django.db.models import Q
+        
         try:
-            user = CustomUser.objects.get(email=email)
+            # Qidiruv email Yoki username orqali amalga oshiriladi
+            user = CustomUser.objects.get(Q(email=login_val) | Q(username=login_val))
+            # Reject staff accounts from using direct password login
+            if user.user_type != 'student' or user.is_superuser or user.is_staff:
+                messages.error(request, "Bu turdagi hisoblar uchun avval Google orqali kiring.")
+                return redirect('users:login')
+                
             if user.check_password(password):
-                login(request, user)
-                return redirect('users:home')
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                return redirect('users:dashboard_dispatcher')
             else:
-                messages.error(request, "Email yoki parol noto'g'ri.")
+                messages.error(request, "Login/Email yoki parol noto'g'ri.")
         except CustomUser.DoesNotExist:
-            messages.error(request, "Email yoki parol noto'g'ri.")
+            messages.error(request, "Login/Email yoki parol noto'g'ri.")
+        except CustomUser.MultipleObjectsReturned:
+            messages.error(request, "Ushbu ma'lumotlarga ega bir nechta foydalanuvchi topildi. Iltimos adminga murojaat qiling.")
             
     return render(request, 'login.html')
 
@@ -118,13 +128,14 @@ def dashboard_dispatcher(request):
     """Foydalanuvchi roliga qarab uni o'z kabinetiga yo'naltiradi"""
     user = request.user
     
-    if user.user_type == 'student':
-        return redirect('users:student_dashboard')
-    elif user.user_type == 'teacher':
-        # Vaqtincha, o'qituvchi appi yaratilguncha profile ga qaytaramiz
-        return redirect('users:profile') 
-    elif user.user_type in ['admin', 'finance'] or user.is_superuser:
+    if user.is_superuser:
         return redirect('boshqaruv:dashboard')
+    elif user.user_type == 'admin':
+        return redirect('boshqaruv:dashboard')
+    elif user.user_type == 'teacher':
+        return redirect('users:teacher_dashboard') 
+    elif user.user_type == 'finance':
+        return redirect('boshqaruv:finance')
         
     return redirect('users:home')
 
@@ -204,19 +215,33 @@ def google_callback(request):
             messages.error(request, "Google akkauntingizda email mavjud emas.")
             return redirect('users:login')
 
-        # Avval email orqali qidiramiz
-        user = CustomUser.objects.filter(email=email).first()
+        # Avval barcha ushbu emailga ega foydalanuvchilarni qidiramiz
+        users_with_email = CustomUser.objects.filter(email=email)
 
-        if user:
-            # 1-YANGILANISH: Agar hisob o'chirilgan bo'lsa, uni tiklaymiz!
+        if users_with_email.exists():
+            # 1. To'g'ridan-to'g'ri mos keluvchi google_id borligini tekshiramiz
+            user = users_with_email.filter(google_id=google_id).first()
+            
+            if not user:
+                # 2. Agar mos keluvchi yo'q bo'lsa, google_id si bo'sh bo'lgan birinchi userni olamiz (createsuperuser bilan yaratilgan bo'lishi mumkin)
+                user = users_with_email.filter(google_id__isnull=True).first()
+                if not user:
+                    # SQLite 'null' o'rniga ba'zan bo'sh string saqlashi mumkin
+                    user = users_with_email.filter(google_id="").first()
+                    
+                if user:
+                    user.google_id = google_id
+                    user.save(update_fields=['google_id'])
+                else:
+                    # 3. Barcha userlar boshqa google_id larga ega. Bu mojaro!
+                    messages.error(request, "Ushbu email manzili allaqachon boshqa Google akkauntiga ulangan.")
+                    return redirect('users:login')
+
+            # Agar hisob o'chirilgan bo'lsa, uni tiklaymiz!
             if not user.is_active:
                 user.is_active = True
+                user.save(update_fields=['is_active'])
                 messages.success(request, "O'chirilgan hisobingiz qayta tiklandi va aktivlashtirildi!")
-                
-            # Agar google_id ulanmagan bo'lsa, ulab qo'yamiz
-            if not user.google_id:
-                user.google_id = google_id
-            user.save()
         else:
             # Yangi user yaratamiz
             safe_username = f"{email.split('@')[0]}_{str(uuid.uuid4())[:4]}"
@@ -231,9 +256,17 @@ def google_callback(request):
             user.save()
         
         # Tizimga kiritish va sessiyani yangilash
-        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        request.session.save() # Sessiyani majburiy saqlash
-        return redirect('users:home')
+        print(f"DEBUG: user_type={user.user_type}, is_superuser={user.is_superuser}, is_staff={user.is_staff}")
+        if user.user_type == 'student' and not user.is_superuser and not user.is_staff:
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            request.session.save() # Sessiyani majburiy saqlash
+            return redirect('users:dashboard_dispatcher')
+        else:
+            import time
+            request.session['pending_2fa_user_id'] = user.id
+            request.session['pending_2fa_timestamp'] = time.time()
+            request.session.save()
+            return redirect('users:confirm_password')
 
     except Exception as e:
         # Xatoni terminalda ko'rish uchun
@@ -244,6 +277,56 @@ def google_callback(request):
 from django.db.models import Count, Sum
 from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt, AttestatsiyaTestResult
 from users.models import Transaction
+from django.core.cache import cache
+import time
+
+def confirm_password_view(request):
+    user_id = request.session.get('pending_2fa_user_id')
+    timestamp = request.session.get('pending_2fa_timestamp')
+    
+    if not user_id or not timestamp:
+        messages.error(request, "2FA sessiyasi topilmadi. Iltimos qaytadan kiring.")
+        return redirect('users:login')
+        
+    # Check if expired (older than 10 minutes)
+    if time.time() - timestamp > 600:
+        request.session.pop('pending_2fa_user_id', None)
+        request.session.pop('pending_2fa_timestamp', None)
+        messages.error(request, "2FA sessiyasi vaqti tugadi (10 daqiqa). Iltimos qaytadan kiring.")
+        return redirect('users:login')
+        
+    try:
+        user = CustomUser.objects.get(id=user_id)
+    except CustomUser.DoesNotExist:
+        messages.error(request, "Foydalanuvchi topilmadi.")
+        return redirect('users:login')
+
+    if request.method == 'POST':
+        password = request.POST.get('password', '')
+        
+        # Rate limiting logic
+        cache_key = f"2fa_attempts_{user.id}"
+        attempts = cache.get(cache_key, 0)
+        
+        if attempts >= 5:
+            messages.error(request, "Juda ko'p xato urinishlar. Iltimos birozdan so'ng qayta urinib ko'ring.")
+            return render(request, 'confirm_password.html', {'user': user})
+            
+        if user.check_password(password):
+            # Success
+            cache.delete(cache_key)
+            request.session.pop('pending_2fa_user_id', None)
+            request.session.pop('pending_2fa_timestamp', None)
+            
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            request.session.save()
+            return redirect('users:dashboard_dispatcher')
+        else:
+            # Failure
+            cache.set(cache_key, attempts + 1, timeout=300) # 5 minutes lockout window
+            messages.error(request, "Parol noto'g'ri.")
+            
+    return render(request, 'confirm_password.html', {'user': user})
 
 @login_required
 def teacher_dashboard_view(request):

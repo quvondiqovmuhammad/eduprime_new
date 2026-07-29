@@ -38,6 +38,18 @@ except ImportError:
     MilliyTest = None
     MilliyTestAttempt = None
 
+try:
+    from umumiy.models import UmumiyTest, UmumiyTestAttempt
+except ImportError:
+    UmumiyTest = None
+    UmumiyTestAttempt = None
+
+try:
+    from full_test.models import FullTest, FullTestAttempt
+except ImportError:
+    FullTest = None
+    FullTestAttempt = None
+
 
 @login_required
 @finance_access_required
@@ -60,6 +72,10 @@ def dashboard(request):
         total_tests += SATTest.objects.count()
     if MilliyTest:
         total_tests += MilliyTest.objects.count()
+    if UmumiyTest:
+        total_tests += UmumiyTest.objects.count()
+    if FullTest:
+        total_tests += FullTest.objects.count()
     
     # Bugungi test topshirishlar
     total_attempts_today = AttestatsiyaTestAttempt.objects.filter(
@@ -79,6 +95,14 @@ def dashboard(request):
         ).count()
     if MilliyTestAttempt:
         total_attempts_today += MilliyTestAttempt.objects.filter(
+            started_at__date=timezone.now().date()
+        ).count()
+    if UmumiyTestAttempt:
+        total_attempts_today += UmumiyTestAttempt.objects.filter(
+            started_at__date=timezone.now().date()
+        ).count()
+    if FullTestAttempt:
+        total_attempts_today += FullTestAttempt.objects.filter(
             started_at__date=timezone.now().date()
         ).count()
     
@@ -164,39 +188,58 @@ def user_edit(request, user_id):
     
     if request.method == 'POST':
         # Foydalanuvchi ma'lumotlarini yangilash
-        target_user.first_name = request.POST.get('first_name', target_user.first_name)
-        target_user.last_name = request.POST.get('last_name', target_user.last_name)
-        target_user.email = request.POST.get('email', target_user.email)
-        target_user.phone_number = request.POST.get('phone_number', target_user.phone_number)
-        target_user.is_active = request.POST.get('is_active') == 'on'
-        
+        new_first_name = request.POST.get('first_name', target_user.first_name)
+        new_last_name = request.POST.get('last_name', target_user.last_name)
+        new_email = request.POST.get('email', target_user.email).strip()
+        new_phone = request.POST.get('phone_number', target_user.phone_number)
+        new_is_active = request.POST.get('is_active') == 'on'
+
+        # Email uniqueness validation
+        if new_email != target_user.email:
+            if CustomUser.objects.filter(email=new_email).exclude(pk=target_user.pk).exists():
+                messages.error(
+                    request,
+                    f"'{new_email}' email allaqachon boshqa foydalanuvchi tomonidan ishlatilmoqda."
+                )
+                context = {
+                    'target_user': target_user,
+                    'is_superuser': request.user.is_superuser,
+                    'form_data': request.POST,
+                }
+                return render(request, 'boshqaruv/user_edit.html', context)
+
+        target_user.first_name = new_first_name
+        target_user.last_name = new_last_name
+        target_user.email = new_email
+        target_user.phone_number = new_phone
+        target_user.is_active = new_is_active
+
         # Rolni o'zgartirish - faqat superuser admin/finance roliga o'tkazishi mumkin
         new_role = request.POST.get('user_type')
-        
+
         if request.user.is_superuser:
             # Superuser istalgan rolni bera oladi (lekin is_superuser ni o'zgartira olmaydi)
-            if new_role in ['student', 'teacher', 'admin']:
+            if new_role in ['student', 'teacher', 'admin', 'finance']:
                 target_user.user_type = new_role
         else:
-            # Oddiy admin faqat student/teacher berishi mumkin
-            allowed_roles = ['student', 'teacher']
+            # Oddiy admin faqat student/teacher/finance berishi mumkin
+            allowed_roles = ['student', 'teacher', 'finance']
             if new_role in allowed_roles:
                 target_user.user_type = new_role
-            elif new_role in ['admin', 'finance']:
+            elif new_role in ['admin', 'superadmin']:
                 messages.error(request, "Sizda bu rolni berish huquqi yo'q.")
                 return redirect('boshqaruv:user_edit', user_id=target_user.id)
-        
+
         target_user.save()
-        
+
         # Admin profilini yangilash
         if target_user.user_type == 'admin':
             admin_profile, created = AdminProfile.objects.get_or_create(user=target_user)
             admin_profile.department = request.POST.get('department', admin_profile.department)
-            admin_profile.can_manage_users = request.POST.get('can_manage_users') == 'on'
             admin_profile.save()
-        
+
         messages.success(request, f"{target_user.username} foydalanuvchisi muvaffaqiyatli yangilandi.")
-        return redirect('boshqaruv:user_list')
+        return redirect('boshqaruv:user_detail', user_id=target_user.id)
     
     context = {
         'target_user': target_user,
@@ -204,6 +247,80 @@ def user_edit(request, user_id):
     }
     
     return render(request, 'boshqaruv/user_edit.html', context)
+
+
+@login_required
+@admin_required
+def user_delete(request, user_id):
+    """Foydalanuvchini o'chirish yoki nofaol qilish (qaram ma'lumotlariga qarab)"""
+    target_user = get_object_or_404(CustomUser, id=user_id)
+    
+    if target_user == request.user:
+        messages.error(request, "O'zingizni o'chira olmaysiz.")
+        return redirect('boshqaruv:user_list')
+        
+    if not request.user.is_superuser and (target_user.is_superuser or target_user.user_type == 'admin'):
+        messages.error(request, "Superadmin yoki boshqa Adminni o'chirish/nofaol qilish huquqingiz yo'q.")
+        return redirect('boshqaruv:user_list')
+        
+    if target_user.is_superuser:
+        messages.error(request, "Superadminni bu yerdan o'chirib bo'lmaydi.")
+        return redirect('boshqaruv:user_list')
+        
+    # Check dependent records
+    has_dependent = False
+    dependent_reasons = []
+    
+    if Transaction.objects.filter(wallet__user=target_user).exists():
+        has_dependent = True
+        dependent_reasons.append("Hamyon tranzaksiyalari mavjud")
+        
+    if AttestatsiyaTestAttempt.objects.filter(student=target_user).exists() or AttestatsiyaTest.objects.filter(author=target_user).exists():
+        has_dependent = True
+        dependent_reasons.append("Attestatsiya testlari yoki urinishlari mavjud")
+        
+    if DTMTestAttempt and (DTMTestAttempt.objects.filter(student=target_user).exists() or DTMTest.objects.filter(author=target_user).exists()):
+        has_dependent = True
+        dependent_reasons.append("DTM testlari yoki urinishlari mavjud")
+        
+    if IELTSTestAttempt and (IELTSTestAttempt.objects.filter(student=target_user).exists() or IELTSTest.objects.filter(author=target_user).exists()):
+        has_dependent = True
+        dependent_reasons.append("IELTS testlari yoki urinishlari mavjud")
+        
+    if SATTestAttempt and (SATTestAttempt.objects.filter(student=target_user).exists() or SATTest.objects.filter(author=target_user).exists()):
+        has_dependent = True
+        dependent_reasons.append("SAT testlari yoki urinishlari mavjud")
+        
+    if MilliyTestAttempt and (MilliyTestAttempt.objects.filter(student=target_user).exists() or MilliyTest.objects.filter(author=target_user).exists()):
+        has_dependent = True
+        dependent_reasons.append("Milliy sertifikat testlari yoki urinishlari mavjud")
+        
+    if UmumiyTestAttempt and (UmumiyTestAttempt.objects.filter(student=target_user).exists() or UmumiyTest.objects.filter(author=target_user).exists()):
+        has_dependent = True
+        dependent_reasons.append("Umumiy testlar yoki urinishlar mavjud")
+        
+    if FullTestAttempt and (FullTestAttempt.objects.filter(student=target_user).exists() or FullTest.objects.filter(author=target_user).exists()):
+        has_dependent = True
+        dependent_reasons.append("To'liq testlar yoki urinishlar mavjud")
+
+    if request.method == 'POST':
+        if has_dependent:
+            target_user.is_active = False
+            target_user.save()
+            messages.warning(request, f"{target_user.username} foydalanuvchisi o'chirilmadi, chunki uning qaram ma'lumotlari bor: {', '.join(dependent_reasons)}. Uning hisobi faqat nofaol holatga o'tkazildi.")
+        else:
+            username = target_user.username
+            target_user.delete()
+            messages.success(request, f"{username} foydalanuvchisi butunlay o'chirildi (qaram ma'lumotlari yo'q edi).")
+        return redirect('boshqaruv:user_list')
+        
+    context = {
+        'target_user': target_user,
+        'has_dependent': has_dependent,
+        'dependent_reasons': dependent_reasons,
+    }
+    return render(request, 'boshqaruv/user_confirm_delete.html', context)
+
 
 
 @login_required
@@ -351,7 +468,7 @@ def finance_overview(request):
 
 
 @login_required
-@superuser_required
+@admin_required
 def admin_management(request):
     """Adminlarni boshqarish (faqat superuser)"""
     admins = CustomUser.objects.filter(
@@ -538,6 +655,10 @@ def finance_search_view(request):
 @login_required
 @finance_access_required
 def finance_deposit_view(request, user_id):
+    if request.user.user_type == 'admin' and not request.user.is_superuser:
+        messages.error(request, "Admin roliga moliya operatsiyalari taqiqlangan.")
+        return redirect('boshqaruv:finance_search')
+        
     if request.method != 'POST':
         return redirect('boshqaruv:finance_search')
         
@@ -577,6 +698,10 @@ def finance_deposit_view(request, user_id):
 @login_required
 @finance_access_required
 def finance_withdraw_view(request, user_id):
+    if request.user.user_type == 'admin' and not request.user.is_superuser:
+        messages.error(request, "Admin roliga moliya operatsiyalari taqiqlangan.")
+        return redirect('boshqaruv:finance_search')
+        
     if request.method != 'POST':
         return redirect('boshqaruv:finance_search')
         
@@ -615,3 +740,96 @@ def finance_withdraw_view(request, user_id):
         
     messages.success(request, f"{target_user.username} hisobidan {amount} UZS chiqarildi.")
     return redirect(f"{reverse('boshqaruv:finance_search')}?unique_id={target_user.unique_id}")
+
+
+@login_required
+@admin_required
+def user_detail(request, user_id):
+    """Foydalanuvchining to'liq profili (admin/superadmin uchun)"""
+    target_user = get_object_or_404(CustomUser, id=user_id)
+    
+    context = {
+        'target_user': target_user,
+    }
+    
+    # Umumiy hamyon ma'lumotlari (barcha rollar uchun, agar mavjud bo'lsa)
+    wallet = getattr(target_user, 'wallet', None)
+    context['wallet'] = wallet
+    
+    if target_user.user_type == 'student':
+        # Tranzaksiyalar
+        transactions = []
+        if wallet:
+            transactions = Transaction.objects.filter(wallet=wallet).order_by('-created_at')
+        context['transactions'] = transactions
+        
+        # Test urinishlari
+        attempts = []
+        if AttestatsiyaTestAttempt:
+            for a in AttestatsiyaTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'Attestatsiya', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': a.is_passed})
+        if DTMTestAttempt:
+            for a in DTMTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'DTM', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': a.is_passed})
+        if IELTSTestAttempt:
+            for a in IELTSTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'IELTS', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
+        if SATTestAttempt:
+            for a in SATTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'SAT', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
+        if MilliyTestAttempt:
+            for a in MilliyTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'Milliy', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
+        if UmumiyTestAttempt:
+            for a in UmumiyTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'Umumiy', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
+        if FullTestAttempt:
+            for a in FullTestAttempt.objects.filter(student=target_user).select_related('test'):
+                attempts.append({'app': 'Full Test', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
+                
+        # Saralash (eng oxirgisi birinchi)
+        attempts.sort(key=lambda x: x['date'] if x['date'] else timezone.now(), reverse=True)
+        context['attempts'] = attempts
+        
+    elif target_user.user_type == 'teacher':
+        # Tranzaksiyalar (payouts)
+        transactions = []
+        if wallet:
+            transactions = Transaction.objects.filter(wallet=wallet).order_by('-created_at')
+        context['transactions'] = transactions
+        
+        # Yaratilgan testlar
+        tests_created = []
+        if AttestatsiyaTest:
+            for t in AttestatsiyaTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'Attestatsiya', 'title': t.title, 'status': t.status, 'price': t.price})
+        if DTMTest:
+            for t in DTMTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'DTM', 'title': t.title, 'status': t.status, 'price': t.price})
+        if IELTSTest:
+            for t in IELTSTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'IELTS', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
+        if SATTest:
+            for t in SATTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'SAT', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
+        if MilliyTest:
+            for t in MilliyTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'Milliy', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
+        if UmumiyTest:
+            for t in UmumiyTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'Umumiy', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
+        if FullTest:
+            for t in FullTest.objects.filter(author=target_user):
+                tests_created.append({'app': 'Full Test', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
+                
+        context['tests_created'] = tests_created
+        
+        # Ustoz ruxsatlari
+        permissions = TeacherSubjectPermission.objects.filter(teacher=target_user)
+        context['permissions'] = permissions
+        
+    elif target_user.user_type in ['admin', 'finance']:
+        # Moliya/Admin xodimlar uchun, barcha tranzaksiyalar yig'indisi
+        context['finance_transactions'] = Transaction.objects.filter(sender=target_user).order_by('-created_at')
+        
+    return render(request, 'boshqaruv/user_detail.html', context)

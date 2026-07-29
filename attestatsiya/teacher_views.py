@@ -85,8 +85,13 @@ def teacher_test_delete_view(request, test_id):
     test = get_object_or_404(AttestatsiyaTest, id=test_id, author=request.user)
 
     if request.method == 'POST':
-        test.delete()
-        messages.success(request, "Test muvaffaqiyatli o'chirildi.")
+        if test.attempts.exists():
+            test.status = 'inactive'
+            test.save(update_fields=['status'])
+            messages.info(request, "Bu testni o'quvchilar yechgani sababli u butunlay o'chirilmadi, faqat faolsizlantirildi (arxiflandi).")
+        else:
+            test.delete()
+            messages.success(request, "Test muvaffaqiyatli o'chirildi.")
         return redirect('users:teacher_dashboard')
 
     return render(request, 'teacher/confirm_delete.html', {

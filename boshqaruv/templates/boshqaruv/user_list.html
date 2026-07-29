@@ -5,7 +5,19 @@
 {% block content %}
 <div class="max-w-7xl mx-auto">
     <div class="flex justify-between items-center mb-8">
-        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">👥 Foydalanuvchilar</h1>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">
+            {% if user_type_filter == 'student' %}
+                👨‍🎓 O'quvchilar Ro'yxati
+            {% elif user_type_filter == 'teacher' %}
+                👨‍🏫 Ustozlar Ro'yxati
+            {% elif user_type_filter == 'admin' %}
+                👨‍💼 Adminlar Ro'yxati
+            {% elif user_type_filter == 'finance' %}
+                💰 Moliya Xodimlari Ro'yxati
+            {% else %}
+                👥 Barcha Foydalanuvchilar
+            {% endif %}
+        </h1>
     </div>
     
     <!-- Filters -->
@@ -52,20 +64,22 @@
                     {% for user in page_obj %}
                         <tr class="hover:bg-white/30 dark:hover:bg-white/5 transition-colors">
                             <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                                <a href="{% url 'boshqaruv:user_detail' user.id %}" class="flex items-center gap-3 group">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm group-hover:shadow-lg group-hover:scale-105 transition-all">
                                         {{ user.first_name|first|default:user.username|first }}
                                     </div>
                                     <div>
-                                        <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                        <p class="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-indigo-400 transition-colors">
                                             {{ user.get_full_name|default:user.username }}
                                         </p>
                                         <p class="text-xs text-slate-500 dark:text-slate-400">@{{ user.username }}</p>
                                     </div>
-                                </div>
+                                </a>
                             </td>
                             <td class="px-6 py-4">
-                                {% if user.user_type == 'admin' %}
+                                {% if user.is_superuser %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-full">👑 Superadmin</span>
+                                {% elif user.user_type == 'admin' %}
                                     <span class="px-3 py-1 text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">👨‍💼 Admin</span>
                                 {% elif user.user_type == 'teacher' %}
                                     <span class="px-3 py-1 text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30 rounded-full">👨‍🏫 Ustoz</span>
@@ -89,6 +103,12 @@
                                     <i class="fas fa-edit"></i>
                                     Tahrirlash
                                 </a>
+                                {% if request.user.is_superuser %}
+                                <a href="{% url 'boshqaruv:user_delete' user.id %}" 
+                                   class="inline-flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-500 border border-red-500/20 rounded-full hover:bg-red-500/20 transition-all text-sm font-semibold">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                                {% endif %}
                             </td>
                         </tr>
                     {% empty %}

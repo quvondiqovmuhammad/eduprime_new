@@ -1,8 +1,8 @@
 import random
 from django.db import models
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.core.exceptions import ValidationError
-from django.db.models.signals import post_save
+from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
 TEST_CATEGORIES = (
@@ -25,7 +25,23 @@ COUNTRY_CHOICES = (
     ('uz', "O'zbekiston 🇺🇿"),
 )
 
+class CustomUserManager(UserManager):
+    def create_user(self, username, email=None, password=None, **extra_fields):
+        if not email:
+            raise ValueError('Email manzili kiritilishi shart')
+        return super().create_user(username, email, password, **extra_fields)
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        if not email:
+            raise ValueError('Email manzili kiritilishi shart')
+        extra_fields.setdefault('user_type', 'admin')
+        return super().create_superuser(username, email, password, **extra_fields)
+
 class CustomUser(AbstractUser):
+    objects = CustomUserManager()
+    
+    email = models.EmailField(unique=True, null=True, verbose_name="Email manzili")
+    REQUIRED_FIELDS = ['email']
     USER_TYPE_CHOICES = (
         ('student', "O'quvchi"),
         ('finance', "Moliya bo'limi"),
@@ -66,8 +82,20 @@ class CustomUser(AbstractUser):
                 if not CustomUser.objects.filter(unique_id=new_id).exists():
                     self.unique_id = new_id
                     break
+        
+        if self.email == "":
+            self.email = None
+            
         super().save(*args, **kwargs)
 
+@receiver(pre_save, sender=CustomUser)
+def enforce_single_superuser(sender, instance, **kwargs):
+    if instance.is_superuser:
+        # Boshqa barcha superuserlarni oddiy foydalanuvchiga tushirish
+        qs = CustomUser.objects.filter(is_superuser=True)
+        if instance.pk:
+            qs = qs.exclude(pk=instance.pk)
+        qs.update(is_superuser=False)
 
 # ==========================================
 # 1. O'QUVCHI MODELI
@@ -125,7 +153,6 @@ class FinanceProfile(models.Model):
 class AdminProfile(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='admin_profile')
     department = models.CharField(max_length=100, blank=True, null=True, verbose_name="Mas'ul bo'lim")
-    can_manage_users = models.BooleanField(default=False, verbose_name="Foydalanuvchilarni boshqarish huquqi")
 
     def clean(self):
         if self.user.user_type != 'admin':

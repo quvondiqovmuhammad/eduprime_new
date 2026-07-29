@@ -317,26 +317,6 @@
 
 
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Set timeout for 4 seconds
-            setTimeout(function() {
-                let messages = document.querySelectorAll('.auto-dismiss-message');
-                messages.forEach(function(msg) {
-                    // Add a smooth fade out transition
-                    msg.style.transition = 'opacity 0.5s ease-out';
-                    msg.style.opacity = '0';
-                    
-                    // Remove the element from DOM after the transition is complete
-                    setTimeout(function() {
-                        msg.style.display = 'none';
-                        msg.remove();
-                    }, 500);
-                });
-            }, 4000);
-        });
-    </script>
-
     <main class="flex-grow pt-8 pb-12 relative z-10">
         {% block content %}{% endblock content %}
     </main>
@@ -393,6 +373,22 @@
 {% endblock body %}
 
 {% block scripts %}
+<script>
+    // Global auto-dismiss for all notification messages (frontend and admin)
+    (function() {
+        setTimeout(function() {
+            let messages = document.querySelectorAll('.auto-dismiss-message, .admin-flash');
+            messages.forEach(function(msg) {
+                msg.style.transition = 'opacity 0.5s ease-out';
+                msg.style.opacity = '0';
+                setTimeout(function() {
+                    msg.style.display = 'none';
+                    msg.remove();
+                }, 500);
+            });
+        }, 5000);
+    })();
+</script>
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
     // Dark mode toggle logic

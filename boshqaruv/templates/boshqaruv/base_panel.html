@@ -2,6 +2,19 @@
 
 {% block extra_head %}
 <style>
+    /* Hide decorative backgrounds from base.html */
+    body > div.fixed.inset-0.z-\[-2\],
+    body > div.fixed.inset-0.z-\[-1\] {
+        display: none !important;
+    }
+    /* Apply a clean solid background for the admin panel */
+    body {
+        background-color: #f8fafc !important; /* slate-50 */
+    }
+    html.dark body {
+        background-color: #0f172a !important; /* slate-900 */
+    }
+
     /* Sidebar Navigation */
     .sidebar {
         position: fixed;
@@ -154,6 +167,7 @@
 {% endblock %}
 
 {% block body %}
+<div hx-boost="false">
     <!-- Mobile Menu Toggle -->
     <button class="mobile-menu-toggle" onclick="toggleSidebar()">
         <i class="fas fa-bars text-slate-700 dark:text-slate-200"></i>
@@ -165,13 +179,15 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-header">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg">
-                    <i class="fas fa-cog"></i>
-                </div>
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Boshqaruv</h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Admin paneli</p>
+            <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Boshqaruv</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Admin paneli</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -217,9 +233,33 @@
             </a>
             
             <a href="{% url 'boshqaruv:user_list' %}" 
-               class="nav-item {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}">
+               class="nav-item {% if request.resolver_match.url_name == 'user_list' and not request.GET.type %}active{% endif %}">
                 <i class="fas fa-users"></i>
-                <span>Foydalanuvchilar</span>
+                <span>Barcha Foydalanuvchilar</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:user_list' %}?type=student" 
+               class="nav-item {% if request.GET.type == 'student' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-user-graduate"></i>
+                <span>O'quvchilar</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:user_list' %}?type=teacher" 
+               class="nav-item {% if request.GET.type == 'teacher' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Ustozlar</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:user_list' %}?type=admin" 
+               class="nav-item {% if request.GET.type == 'admin' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-user-shield"></i>
+                <span>Adminlar</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:user_list' %}?type=finance" 
+               class="nav-item {% if request.GET.type == 'finance' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>Moliya</span>
             </a>
             {% endif %}
             
@@ -238,7 +278,36 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content relative">
+        <div class="absolute top-6 right-6 z-50">
+            <!-- Theme Toggle Button -->
+            <button id="theme-toggle" type="button" class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-lg">
+                <span id="theme-icon" class="text-lg">🌙</span>
+            </button>
+        </div>
+
+        <!-- Flash messages — consumed here on every admin page so they never accumulate -->
+        {% if messages %}
+        <div id="admin-messages" class="px-6 pt-4 pb-0 space-y-2">
+            {% for message in messages %}
+            <div class="admin-flash flex items-center justify-between gap-3 px-5 py-3 rounded-2xl border text-sm font-medium shadow-lg
+                {% if message.tags == 'error' %}bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400
+                {% elif message.tags == 'warning' %}bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400
+                {% else %}bg-green-500/10 border-green-500/20 text-green-700 dark:text-green-400{% endif %}">
+                <div class="flex items-center gap-2">
+                    <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+
+        {% endif %}
+
         {% block content %}{% endblock %}
     </main>
 
@@ -250,4 +319,5 @@
             overlay.classList.toggle('open');
         }
     </script>
+</div><!-- end hx-boost=false wrapper -->
 {% endblock body %}

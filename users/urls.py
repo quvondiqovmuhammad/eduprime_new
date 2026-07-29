@@ -11,9 +11,10 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     
-    # Google Auth
+    # Google Auth & 2FA
     path('google/login/', views.google_login, name='google_login'),
     path('google/callback/', views.google_callback, name='google_callback'),
+    path('2fa/confirm-password/', views.confirm_password_view, name='confirm_password'),
     
     # Profil
     path('student/profile/', views.profile_view, name='profile'),

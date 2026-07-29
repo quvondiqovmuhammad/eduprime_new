@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
 from cloudinary.models import CloudinaryField
 from core.models import BaseTestAttempt, BaseStudentAnswer, BaseTestResult
 
@@ -32,14 +33,18 @@ class AttestatsiyaQuestion(models.Model):
     test = models.ForeignKey(AttestatsiyaTest, on_delete=models.CASCADE, related_name='questions')
     text = models.TextField(verbose_name="Savol matni")
     image = models.ImageField(upload_to='attestatsiya/questions/images/', blank=True, null=True, verbose_name="Rasm")
-    order = models.PositiveIntegerField(default=0, verbose_name="Tartib raqami")
+    order = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(AttestatsiyaTest.MAX_QUESTIONS)],
+        verbose_name="Tartib raqami"
+    )
 
     class Meta:
         ordering = ['order', 'id']
         verbose_name = "Savol"
         verbose_name_plural = "2. Savollar"
         constraints = [
-            models.CheckConstraint(condition=models.Q(order__gte=1) & models.Q(order__lte=50), name='valid_order')
+            models.CheckConstraint(condition=models.Q(order__gte=1) & models.Q(order__lte=AttestatsiyaTest.MAX_QUESTIONS), name='valid_order')
         ]
 
     def __str__(self):
