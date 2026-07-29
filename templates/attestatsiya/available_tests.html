@@ -4,151 +4,164 @@
 {% block title %}Mavjud Attestatsiya Testlari - EduPrime{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <h2 class="mb-4">📚 Attestatsiya Testlari</h2>
-            
-            <!-- Qidiruv va filterlar -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <form method="GET" action="{% url 'attestatsiya:student:available_tests' %}">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <input type="text" 
-                                       name="q" 
-                                       class="form-control" 
-                                       placeholder="Test nomi bo'yicha qidirish..." 
-                                       value="{{ search_query }}">
-                            </div>
-                            <div class="col-md-3">
-                                <select name="subject" class="form-select">
-                                    <option value="">Barcha fanlar</option>
-                                    {% for subject in subjects %}
-                                        <option value="{{ subject }}" {% if subject_filter == subject %}selected{% endif %}>
-                                            {{ subject }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select name="sort" class="form-select">
-                                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Yangi</option>
-                                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Eski</option>
-                                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Narx: O'sish</option>
-                                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Narx: Kamayish</option>
-                                </select>
-                            </div>
-                            <div class="col-md-1">
-                                <button type="submit" class="btn btn-primary w-100">🔍</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-6">📚 Attestatsiya Testlari</h1>
+    
+    <!-- Filter panel — exact glass classes from navbar -->
+    <div class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] shadow-xl p-6 mb-6">
+        <form method="GET" action="{% url 'attestatsiya:student:available_tests' %}" class="grid grid-cols-1 md:grid-cols-6 gap-4">
+            <div class="md:col-span-3">
+                <input type="text" 
+                       name="q" 
+                       class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                       placeholder="Test nomi bo'yicha qidirish..." 
+                       value="{{ search_query }}">
             </div>
-
-            <!-- Testlar ro'yxati -->
-            {% if test_data %}
-                <div class="row">
-                    {% for item in test_data %}
-                        {% with test=item.test %}
-                        <div class="col-md-6 col-lg-4 mb-4">
-                            <div class="card h-100 shadow-sm">
-                                {% if test.cover_image %}
-                                    <img src="{{ test.cover_image.url }}" class="card-img-top" alt="{{ test.title }}" style="height: 200px; object-fit: cover;">
-                                {% else %}
-                                    <div class="card-img-top bg-primary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
-                                        <span class="display-4">📝</span>
-                                    </div>
-                                {% endif %}
-                                
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">{{ test.title }}</h5>
-                                    {% if test.subject_name %}
-                                        <p class="card-text text-muted small">
-                                            <span class="badge bg-info">{{ test.subject_name }}</span>
-                                            <span class="badge bg-secondary">⏱ {{ test.time_limit }} daq.</span>
-                                        </p>
-                                    {% endif %}
-                                    <p class="card-text">{{ test.description|truncatewords:20 }}</p>
-                                    
-                                    <div class="mt-auto">
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="h5 mb-0 {% if test.price == 0 %}text-success{% else %}text-primary{% endif %}">
-                                                {% if test.price == 0 %}Bepul{% else %}{{ test.price|intcomma }} UZS{% endif %}
-                                            </span>
-                                            <small class="text-muted">👤 {{ test.author.get_full_name|default:test.author.username }}</small>
-                                        </div>
-                                        
-                                        <div class="d-grid gap-2">
-                                            {% if item.has_attempted %}
-                                                <a href="{% url 'attestatsiya:student:test_result' item.has_attempted.id %}" 
-                                                   class="btn btn-success">
-                                                    ✅ Natijani Ko'rish
-                                                </a>
-                                            {% elif item.has_purchased or test.price == 0 %}
-                                                <a href="{% url 'attestatsiya:student:take_test' test.id %}" 
-                                                   class="btn btn-primary">
-                                                    🚀 Testni Boshlash
-                                                </a>
-                                            {% else %}
-                                                <a href="{% url 'attestatsiya:student:test_purchase' test.id %}" 
-                                                   class="btn btn-warning">
-                                                    💳 Sotib Olish
-                                                </a>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endwith %}
+            <div>
+                <select name="subject" class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none">
+                    <option value="" class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Barcha fanlar</option>
+                    {% for subject in subjects %}
+                        <option value="{{ subject }}" {% if subject_filter == subject %}selected{% endif %} class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                            {{ subject }}
+                        </option>
                     {% endfor %}
-                </div>
-
-                <!-- Pagination -->
-                {% if page_obj.has_other_pages %}
-                    <nav aria-label="Page navigation" class="mt-4">
-                        <ul class="pagination justify-content-center">
-                            {% if page_obj.has_previous %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page=1&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}">Birinchi</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}">Oldingi</a>
-                                </li>
-                            {% endif %}
-
-                            {% for num in page_obj.paginator.page_range %}
-                                {% if page_obj.number == num %}
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ num }}</span>
-                                    </li>
-                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                                    <li class="page-item">
-                                        <a class="page-link" href="?page={{ num }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}">{{ num }}</a>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-
-                            {% if page_obj.has_next %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}">Keyingi</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}">Oxirgi</a>
-                                </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                {% endif %}
-            {% else %}
-                <div class="alert alert-info text-center">
-                    <h4>😔 Testlar topilmadi</h4>
-                    <p>Hozircha mavjud testlar yo'q. Keyinroq qayta tekshiring.</p>
-                </div>
-            {% endif %}
-        </div>
+                </select>
+            </div>
+            <div>
+                <select name="sort" class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %} class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Yangi</option>
+                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %} class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Eski</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %} class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Narx: O'sish</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %} class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Narx: Kamayish</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="primary-btn w-full py-2.5 px-6 rounded-full text-sm font-semibold">
+                    🔍 Qidirish
+                </button>
+            </div>
+        </form>
     </div>
+
+    <!-- Testlar ro'yxati -->
+    {% if test_data %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for item in test_data %}
+                {% with test=item.test %}
+                <div class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] shadow-xl overflow-hidden flex flex-col">
+                    {% if test.cover_image %}
+                        <img src="{{ test.cover_image.url }}" alt="{{ test.title }}" class="w-full h-48 object-cover">
+                    {% else %}
+                        <div class="w-full h-48 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                            <span class="text-5xl">📝</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="p-5 flex flex-col flex-grow">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{{ test.title }}</h3>
+                        {% if test.subject_name %}
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <span class="px-3 py-1 text-xs font-semibold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 rounded-full">{{ test.subject_name }}</span>
+                                <span class="px-3 py-1 text-xs font-semibold bg-white/10 text-slate-300 border border-white/20 rounded-full">⏱ {{ test.time_limit }} daq.</span>
+                            </div>
+                        {% endif %}
+                        <p class="text-sm text-slate-600 dark:text-slate-300 flex-grow">{{ test.description|truncatewords:20 }}</p>
+                        
+                        {% if test.lesson %}
+                            <div class="mb-3">
+                                <span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-full">
+                                    🎥 Video dars mavjud
+                                </span>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mt-auto pt-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-lg font-bold {% if test.price == 0 %}text-green-400{% else %}text-indigo-400{% endif %}">
+                                    {% if test.price == 0 %}Bepul{% else %}{{ test.price|intcomma }} UZS{% endif %}
+                                </span>
+                                <span class="text-xs text-slate-400">👤 {{ test.author.get_full_name|default:test.author.username }}</span>
+                            </div>
+                            
+                            {% if item.has_attempted %}
+                                <a href="{% url 'attestatsiya:student:test_result' item.has_attempted.id %}" 
+                                   class="primary-btn block text-center py-2.5 px-4 rounded-full text-sm font-semibold mb-2" 
+                                   style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                                    ✅ Natijani Ko'rish
+                                </a>
+                            {% elif item.has_purchased or test.price == 0 %}
+                                <a href="{% url 'attestatsiya:student:take_test' test.id %}" 
+                                   class="primary-btn block text-center py-2.5 px-4 rounded-full text-sm font-semibold mb-2">
+                                    🚀 Testni Boshlash
+                                </a>
+                            {% else %}
+                                <a href="{% url 'attestatsiya:student:test_purchase' test.id %}" 
+                                   class="primary-btn block text-center py-2.5 px-4 rounded-full text-sm font-semibold mb-2" 
+                                   style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
+                                    💳 Sotib Olish
+                                </a>
+                            {% endif %}
+                            
+                            {% if item.has_purchased or test.price == 0 %}
+                                {% if test.lesson %}
+                                    <a href="{% url 'attestatsiya:student:lesson' test.id %}" 
+                                       class="primary-btn block text-center py-2.5 px-4 rounded-full text-sm font-semibold"
+                                       style="background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);">
+                                        📹 Dars Videosi
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <nav class="flex justify-center items-center gap-2 mt-8">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}" 
+                       class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2 rounded-full text-sm hover:bg-white/90 dark:hover:bg-black/70 transition-all">
+                        Birinchi
+                    </a>
+                    <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}" 
+                       class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2 rounded-full text-sm hover:bg-white/90 dark:hover:bg-black/70 transition-all">
+                        ← Oldingi
+                    </a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="bg-indigo-600 text-white px-4 py-2 rounded-full text-sm font-semibold">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}" 
+                           class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2 rounded-full text-sm hover:bg-white/90 dark:hover:bg-black/70 transition-all">
+                            {{ num }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}" 
+                       class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2 rounded-full text-sm hover:bg-white/90 dark:hover:bg-black/70 transition-all">
+                        Keyingi →
+                    </a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}&q={{ search_query }}&subject={{ subject_filter }}&sort={{ sort_by }}" 
+                       class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2 rounded-full text-sm hover:bg-white/90 dark:hover:bg-black/70 transition-all">
+                        Oxirgi
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <!-- Empty state — same glass classes -->
+        <div class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] shadow-xl p-12 text-center">
+            <div class="text-5xl mb-4">📭</div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Testlar topilmadi</h3>
+            <p class="text-slate-600 dark:text-slate-300">Hozircha mavjud testlar yo'q. Keyinroq qayta tekshiring.</p>
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

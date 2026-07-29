@@ -1,0 +1,183 @@
+{% extends 'boshqaruv/base_panel.html' %}
+
+{% block title %}Ustoz Ruxsatlari - Boshqaruv Paneli{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">📚 Ustoz Ruxsatlari</h1>
+    </div>
+    
+    <!-- Search -->
+    <div class="solid-card p-6 mb-6">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+                <input type="text" 
+                       name="q" 
+                       value="{{ search_query }}"
+                       placeholder="Qidirish: ustoz ismi, fan nomi..." 
+                       class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+            </div>
+            <div>
+                <button type="submit" class="primary-btn w-full py-2.5 px-6 rounded-full text-sm font-semibold">
+                    🔍 Qidirish
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Grant Permission Form -->
+    <div class="solid-card p-6 mb-6">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">✅ Ruxsat Berish</h2>
+        <form method="POST" action="{% url 'boshqaruv:grant_permission' %}">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ustoz</label>
+                    <select name="teacher_id" required class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        <option value="">Tanlang...</option>
+                        {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.get_full_name|default:teacher.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Bo'lim</label>
+                    <select name="app_label" required class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        <option value="">Tanlang...</option>
+                        {% for value, label in app_labels %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="flex items-end">
+                    <button type="submit" class="primary-btn w-full py-2.5 px-6 rounded-full text-sm font-semibold">
+                        <i class="fas fa-plus"></i> Ruxsat Berish
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex flex-wrap gap-3">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="can_create" checked class="w-4 h-4 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600">
+                    <span class="text-sm text-slate-700 dark:text-slate-300">Yaratish</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="can_edit" checked class="w-4 h-4 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600">
+                    <span class="text-sm text-slate-700 dark:text-slate-300">Tahrirlash</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="can_delete" checked class="w-4 h-4 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600">
+                    <span class="text-sm text-slate-700 dark:text-slate-300">O'chirish</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="can_view" checked class="w-4 h-4 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600">
+                    <span class="text-sm text-slate-700 dark:text-slate-300">Ko'rish</span>
+                </label>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Permissions Table -->
+    <div class="solid-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-white/50 dark:bg-black/30">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ustoz</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Fan/Bo'lim</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ruxsatlar</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Yaratilgan</th>
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/30 dark:divide-white/10">
+                    {% for permission in page_obj %}
+                        <tr class="hover:bg-white/30 dark:hover:bg-white/5 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold text-sm">
+                                        {{ permission.teacher.first_name|first|default:permission.teacher.username|first }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                            {{ permission.teacher.get_full_name|default:permission.teacher.username }}
+                                        </p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">@{{ permission.teacher.username }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ permission.subject.name }}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ permission.subject.app_label|title }}</p>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1">
+                                    {% if permission.can_create %}
+                                        <span class="px-2 py-1 text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30 rounded-full">Yaratish</span>
+                                    {% endif %}
+                                    {% if permission.can_edit %}
+                                        <span class="px-2 py-1 text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">Tahrirlash</span>
+                                    {% endif %}
+                                    {% if permission.can_delete %}
+                                        <span class="px-2 py-1 text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30 rounded-full">O'chirish</span>
+                                    {% endif %}
+                                    {% if permission.can_view %}
+                                        <span class="px-2 py-1 text-xs font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-full">Ko'rish</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+                                {{ permission.created_at|date:"d.m.Y" }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <form method="POST" action="{% url 'boshqaruv:revoke_permission' permission.id %}" class="inline" onsubmit="return confirm('Ruxsatni bekor qilishni tasdiqlaysizmi?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-red-500/20 text-red-400 border border-red-500/30 rounded-full hover:bg-red-500/30 transition-all text-sm font-semibold">
+                                        <i class="fas fa-trash"></i>
+                                        Bekor qilish
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                                <div class="text-4xl mb-2">📭</div>
+                                Ruxsatlar topilmadi
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="px-6 py-4 border-t border-white/30 dark:border-white/10">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Jami {{ page_obj.paginator.count }} ta ruxsat
+                    </p>
+                    <div class="flex gap-2">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}" 
+                               class="px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/50 dark:border-white/10 rounded-full text-sm hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                                ← Oldingi
+                            </a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}&q={{ search_query }}" 
+                               class="px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/50 dark:border-white/10 rounded-full text-sm hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                                Keyingi →
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

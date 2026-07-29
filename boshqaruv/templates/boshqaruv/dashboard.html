@@ -1,0 +1,159 @@
+{% extends 'boshqaruv/base_panel.html' %}
+
+{% block title %}Dashboard - Boshqaruv Paneli{% endblock %}
+{% load humanize %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">📊 Dashboard</h1>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="solid-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-1">Talabalar</p>
+                    <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_students }}</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-graduate text-blue-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="solid-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-1">Ustozlar</p>
+                    <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_teachers }}</p>
+                </div>
+                <div class="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-chalkboard-teacher text-green-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="solid-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-1">Jami Testlar</p>
+                    <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_tests }}</p>
+                </div>
+                <div class="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-file-alt text-purple-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="solid-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-1">Bugungi Topshirishlar</p>
+                    <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_attempts_today }}</p>
+                </div>
+                <div class="w-12 h-12 bg-orange-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-clipboard-check text-orange-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Two Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Recent Transactions -->
+        <div class="solid-card p-6">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">💳 Oxirgi Tranzaksiyalar</h2>
+            <div class="space-y-3">
+                {% for transaction in recent_transactions %}
+                    <div class="flex items-center justify-between p-3 bg-white/50 dark:bg-black/30 rounded-xl border border-white/30 dark:border-white/10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                                <i class="fas fa-{% if transaction.transaction_type == 'purchase' %}shopping-cart{% elif transaction.transaction_type == 'deposit' %}arrow-down{% else %}arrow-up{% endif %} text-indigo-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                    {{ transaction.wallet.user.get_full_name|default:transaction.wallet.user.username }}
+                                </p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    {{ transaction.description|truncatewords:5 }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold {% if transaction.transaction_type == 'deposit' %}text-green-500{% else %}text-red-500{% endif %}">
+                                {% if transaction.transaction_type == 'deposit' %}+{% endif %}{{ transaction.amount|intcomma }}
+                            </p>
+                            <p class="text-xs text-slate-400">{{ transaction.created_at|timesince }} oldin</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-center text-slate-500 dark:text-slate-400 py-8">Tranzaksiyalar topilmadi</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Top Teachers -->
+        <div class="solid-card p-6">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">🏆 Eng Faol Ustozlar</h2>
+            <div class="space-y-3">
+                {% for teacher in top_teachers %}
+                    <div class="flex items-center justify-between p-3 bg-white/50 dark:bg-black/30 rounded-xl border border-white/30 dark:border-white/10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                                {{ teacher.first_name|first|default:teacher.username|first }}
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                    {{ teacher.get_full_name|default:teacher.username }}
+                                </p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">@{{ teacher.username }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold text-indigo-500">{{ teacher.test_count }} ta test</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-center text-slate-500 dark:text-slate-400 py-8">Ustozlar topilmadi</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="solid-card p-6">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">⚡ Tezkor Harakatlar</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="{% url 'boshqaruv:user_list' %}" class="flex items-center gap-3 p-4 bg-white/50 dark:bg-black/30 rounded-xl border border-white/30 dark:border-white/10 hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                <div class="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-users text-blue-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">Foydalanuvchilar</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Boshqarish va tahrirlash</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'boshqaruv:teacher_permissions' %}" class="flex items-center gap-3 p-4 bg-white/50 dark:bg-black/30 rounded-xl border border-white/30 dark:border-white/10 hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                <div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-chalkboard-teacher text-green-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">Ustoz Ruxsatlari</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Fanlar va ruxsatlar</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'boshqaruv:finance' %}" class="flex items-center gap-3 p-4 bg-white/50 dark:bg-black/30 rounded-xl border border-white/30 dark:border-white/10 hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                <div class="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-wallet text-purple-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">Moliya</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Tranzaksiyalar va balans</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

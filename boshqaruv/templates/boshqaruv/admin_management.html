@@ -1,0 +1,176 @@
+{% extends 'boshqaruv/base_panel.html' %}
+
+{% block title %}Adminlar - Boshqaruv Paneli{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">👑 Adminlar</h1>
+    
+    <!-- Current Admins -->
+    <div class="solid-card overflow-hidden mb-6">
+        <div class="p-6 border-b border-white/30 dark:border-white/10">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Joriy Adminlar</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-white/50 dark:bg-black/30">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Admin</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Rol</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Bo'lim</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Foydalanuvchilarni boshqarish</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ro'yxatdan o'tgan</th>
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/30 dark:divide-white/10">
+                    {% for admin in admins %}
+                        <tr class="hover:bg-white/30 dark:hover:bg-white/5 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+                                        {{ admin.first_name|first|default:admin.username|first }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                            {{ admin.get_full_name|default:admin.username }}
+                                        </p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">@{{ admin.username }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if admin.is_superuser %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-full">👑 Superadmin</span>
+                                {% else %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">👨‍💼 Admin</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <p class="text-sm text-slate-900 dark:text-white">
+                                    {{ admin.admin_profile.department|default:"—" }}
+                                </p>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if admin.admin_profile.can_manage_users %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30 rounded-full">✅ Ha</span>
+                                {% else %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-slate-500/20 text-slate-400 border border-slate-500/30 rounded-full">❌ Yo'q</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+                                {{ admin.date_joined|date:"d.m.Y" }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                {% if not admin.is_superuser %}
+                                    <form method="POST" action="{% url 'boshqaruv:demote_admin' admin.id %}" class="inline" onsubmit="return confirm('{{ admin.username }} ni student ga qaytarishni xohlaysizmi?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-red-500/20 text-red-400 border border-red-500/30 rounded-full hover:bg-red-500/30 transition-all text-sm font-semibold">
+                                            <i class="fas fa-arrow-down"></i>
+                                            Tushirish
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-xs text-slate-500 dark:text-slate-400">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                                <div class="text-4xl mb-2">📭</div>
+                                Adminlar topilmadi
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Promote Users -->
+    <div class="solid-card overflow-hidden">
+        <div class="p-6 border-b border-white/30 dark:border-white/10">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Admin Qilish</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Student yoki o'qituvchini admin qilish</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-white/50 dark:bg-black/30">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Foydalanuvchi</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Rol</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ro'yxatdan o'tgan</th>
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Amal</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/30 dark:divide-white/10">
+                    {% for user in promotable_users %}
+                        <tr class="hover:bg-white/30 dark:hover:bg-white/5 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm">
+                                        {{ user.first_name|first|default:user.username|first }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                            {{ user.get_full_name|default:user.username }}
+                                        </p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">@{{ user.username }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if user.user_type == 'student' %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30 rounded-full">🎓 Student</span>
+                                {% else %}
+                                    <span class="px-3 py-1 text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-full">👨‍🏫 Ustoz</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+                                {{ user.date_joined|date:"d.m.Y" }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <form method="POST" action="{% url 'boshqaruv:promote_to_admin' user.id %}" class="inline" onsubmit="return confirm('{{ user.username }} ni admin qilishni xohlaysizmi?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-green-500/20 text-green-400 border border-green-500/30 rounded-full hover:bg-green-500/30 transition-all text-sm font-semibold">
+                                        <i class="fas fa-arrow-up"></i>
+                                        Admin Qilish
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                                <div class="text-4xl mb-2">✅</div>
+                                Admin qilish uchun foydalanuvchilar topilmadi
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Info Card -->
+    <div class="solid-card p-6 mt-6">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-shield-alt text-blue-500 text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">🔒 Xavfsizlik Qoidalari</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">
+                    <strong>Superadmin</strong> — Django'ning haqiqiy superuser (is_superuser=True). Faqat terminal orqali yaratiladi.
+                    Web panel orqali hech qachon is_superuser berilmaydi.
+                </p>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    <strong>Admin</strong> — user_type='admin' bo'lgan oddiy foydalanuvchi. Superadmin tomonidan boshqariladi.
+                    Adminlar student va ustozlarni boshqara oladi, lekin boshqa admin yarata olmaydi.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

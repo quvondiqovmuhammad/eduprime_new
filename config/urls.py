@@ -12,6 +12,8 @@ urlpatterns = [
     path('milliy/', include('milliy.urls')),
     path('attestatsiya/', include('attestatsiya.urls')),
     path('umumiy/', include('umumiy.urls')),
+    path('', include('core.urls', namespace='core')),
+    path('boshqaruv/', include('boshqaruv.urls', namespace='boshqaruv')),
 ]
 
 if settings.DEBUG:

@@ -31,7 +31,6 @@ class CustomUser(AbstractUser):
         ('finance', "Moliya bo'limi"),
         ('teacher', "Ustoz (Test tuzuvchi)"),
         ('admin', "Admin (Menejer/Dasturchi)"),
-        ('superadmin', "Superadmin (Tizim egasi)"),
     )
     
     # 1. Asosiy ruxsatlar va Identifikatsiya
@@ -129,8 +128,8 @@ class AdminProfile(models.Model):
     can_manage_users = models.BooleanField(default=False, verbose_name="Foydalanuvchilarni boshqarish huquqi")
 
     def clean(self):
-        if self.user.user_type not in ['admin', 'superadmin']:
-            raise ValidationError("Faqat Admin yoki Superadmin bu profilga ega bo'lishi mumkin.")
+        if self.user.user_type != 'admin':
+            raise ValidationError("Faqat Admin roliga ega foydalanuvchi bu profilga ega bo'lishi mumkin.")
 
     def __str__(self):
         return f"{self.user.username} (Admin)"
@@ -196,5 +195,5 @@ def manage_user_profiles(sender, instance, created, **kwargs):
             TeacherProfile.objects.get_or_create(user=instance)
         elif instance.user_type == 'finance':
             FinanceProfile.objects.get_or_create(user=instance)
-        elif instance.user_type in ['admin', 'superadmin']:
+        elif instance.user_type == 'admin':
             AdminProfile.objects.get_or_create(user=instance)

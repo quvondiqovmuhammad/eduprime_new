@@ -123,9 +123,8 @@ def dashboard_dispatcher(request):
     elif user.user_type == 'teacher':
         # Vaqtincha, o'qituvchi appi yaratilguncha profile ga qaytaramiz
         return redirect('users:profile') 
-    elif user.user_type in ['admin', 'superadmin', 'finance']:
-        # Vaqtincha
-        return redirect('users:profile')
+    elif user.user_type in ['admin', 'finance'] or user.is_superuser:
+        return redirect('boshqaruv:dashboard')
         
     return redirect('users:home')
 
@@ -243,7 +242,8 @@ def google_callback(request):
         return redirect('users:login')
 
 from django.db.models import Count, Sum
-from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt, AttestatsiyaTestResult, AttestatsiyaPurchase
+from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt, AttestatsiyaTestResult
+from users.models import Transaction
 
 @login_required
 def teacher_dashboard_view(request):
@@ -264,12 +264,14 @@ def teacher_dashboard_view(request):
         is_submitted=True
     ).values('student').distinct().count()
 
-    # New analytics
+    # New analytics — Transaction modelidan foydalanish
     active_tests_count = my_tests.filter(status='active').count()
-    total_students = AttestatsiyaPurchase.objects.filter(test__author=request.user).count()
-    total_revenue = AttestatsiyaPurchase.objects.filter(test__author=request.user).aggregate(
-        total=Sum('amount')
-    )['total'] or 0
+    total_students = Transaction.objects.filter(
+        description__contains='Attestatsiya test sotib olindi',
+    ).count()
+    total_revenue = Transaction.objects.filter(
+        description__contains='Attestatsiya test sotib olindi',
+    ).aggregate(total=Sum('amount'))['total'] or 0
 
     context = {
         'my_tests': my_tests,

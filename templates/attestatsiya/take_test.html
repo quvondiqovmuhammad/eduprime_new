@@ -9,149 +9,176 @@
 }
 .question-container.active {
     display: block;
+    animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 .answer-option {
     cursor: pointer;
     transition: all 0.3s;
 }
 .answer-option:hover {
-    background-color: #f8f9fa;
+    transform: translateX(4px);
 }
 .answer-option.selected {
-    background-color: #d1e7dd;
-    border-color: #198754;
+    background: rgba(79, 70, 229, 0.2) !important;
+    border-color: #4F46E5 !important;
 }
 .timer-display {
-    font-size: 1.5rem;
-    font-weight: bold;
     font-family: 'Courier New', monospace;
+    font-weight: bold;
 }
 .timer-warning {
-    color: #dc3545;
+    color: #F43F5E !important;
     animation: pulse 1s infinite;
 }
 @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.5; }
 }
-.progress-bar {
-    height: 10px;
-}
 .question-nav-btn {
-    min-width: 40px;
+    transition: all 0.3s;
+}
+.question-nav-btn:hover {
+    transform: scale(1.1);
 }
 .question-nav-btn.answered {
-    background-color: #198754;
-    color: white;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+    color: white !important;
+    border-color: #10B981 !important;
 }
 .question-nav-btn.current {
-    background-color: #0d6efd;
-    color: white;
+    background: linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%) !important;
+    color: white !important;
+    border-color: #4F46E5 !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container-fluid mt-4">
     <div class="row">
         <div class="col-12">
-            <!-- Test Header -->
-            <div class="card mb-3">
-                <div class="card-body">
+            <!-- Sticky Test Header -->
+            <div class="sticky-top z-50 mb-4" style="top: 80px;">
+                <div class="solid-card p-4">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0">{{ test.title }}</h4>
-                            <small class="text-muted">Fan: {{ test.subject_name|default:"Umumiy" }}</small>
+                            <h4 class="text-white mb-1">{{ test.title }}</h4>
+                            <small class="text-slate-300">Fan: {{ test.subject_name|default:"Umumiy" }}</small>
                         </div>
                         <div class="text-end">
-                            <div class="timer-display" id="timer">⏱ 00:00:00</div>
-                            <small class="text-muted">Savollar: <span id="questionCounter">1/{{ total_questions }}</span></small>
+                            <div class="timer-display text-2xl text-white" id="timer">⏱ 00:00:00</div>
+                            <small class="text-slate-300">Savol: <span id="questionCounter">1/{{ total_questions }}</span></small>
                         </div>
                     </div>
-                    <div class="progress mt-2">
-                        <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                    <div class="progress mt-3" style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden;">
+                        <div class="progress-bar" id="progressBar" role="progressbar" 
+                             style="width: 0%; background: linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%); transition: width 0.3s;">
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="row">
-                <!-- Question Navigation -->
-                <div class="col-md-3">
-                    <div class="card">
-                        <div class="card-header">
-                            <h6>Savollar</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="d-flex flex-wrap gap-2" id="questionNav">
-                                {% for question in questions %}
-                                    <button class="btn btn-outline-primary question-nav-btn" 
-                                            data-question-id="{{ question.id }}"
-                                            onclick="showQuestion({{ question.id }})">
-                                        {{ forloop.counter }}
-                                    </button>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Question Area -->
-                <div class="col-md-9">
-                    <div class="card">
-                        <div class="card-body">
-                            <form id="testForm">
-                                {% csrf_token %}
+                <div class="col-lg-9">
+                    <div class="solid-card p-6 mb-4">
+                        <form id="testForm">
+                            {% csrf_token %}
+                            
+                            {% for question in questions %}
+                            <div class="question-container {% if forloop.first %}active{% endif %}" 
+                                 id="question-{{ question.id }}"
+                                 data-question-id="{{ question.id }}">
                                 
-                                {% for question in questions %}
-                                <div class="question-container {% if forloop.first %}active{% endif %}" 
-                                     id="question-{{ question.id }}"
-                                     data-question-id="{{ question.id }}">
-                                    
-                                    <h5 class="mb-3">Savol {{ forloop.counter }} / {{ total_questions }}</h5>
+                                <div class="mb-4">
+                                    <h5 class="text-white text-xl font-semibold mb-3">
+                                        Savol {{ forloop.counter }} / {{ total_questions }}
+                                    </h5>
                                     
                                     {% if question.image %}
                                         <div class="mb-3">
-                                            <img src="{{ question.image.url }}" class="img-fluid" alt="Savol rasmi" style="max-height: 300px;">
+                                            <img src="{{ question.image.url }}" class="img-fluid rounded-2xl" alt="Savol rasmi" style="max-height: 300px;">
                                         </div>
                                     {% endif %}
                                     
-                                    <p class="lead">{{ question.text }}</p>
-                                    
-                                    <div class="list-group mt-3">
-                                        {% for answer in question.answers.all %}
-                                            <label class="list-group-item answer-option" data-answer-id="{{ answer.id }}">
-                                                <input type="radio" 
-                                                       name="question_{{ question.id }}" 
-                                                       value="{{ answer.id }}" 
-                                                       class="form-check-input me-2"
-                                                       onchange="selectAnswer({{ question.id }}, {{ answer.id }})">
-                                                {{ answer.text }}
-                                            </label>
-                                        {% endfor %}
-                                    </div>
-                                    
-                                    <div class="mt-3 d-flex justify-content-between">
-                                        {% if not forloop.first %}
-                                            <button type="button" class="btn btn-secondary" onclick="previousQuestion()">
-                                                ← Oldingi
-                                            </button>
-                                        {% else %}
-                                            <div></div>
-                                        {% endif %}
-                                        
-                                        {% if forloop.last %}
-                                            <button type="button" class="btn btn-success" onclick="submitTest()">
-                                                ✅ Testni Tugatish
-                                            </button>
-                                        {% else %}
-                                            <button type="button" class="btn btn-primary" onclick="nextQuestion()">
-                                                Keyingi →
-                                            </button>
-                                        {% endif %}
+                                    <div class="text-slate-200 text-lg leading-relaxed" id="questionText-{{ question.id }}">
+                                        {{ question.text }}
                                     </div>
                                 </div>
-                                {% endfor %}
-                            </form>
+                                
+                                <div class="list-group mt-4">
+                                    {% for answer in question.answers.all %}
+                                        <label class="answer-option solid-card p-4 mb-3 d-flex align-items-center gap-3" 
+                                               data-answer-id="{{ answer.id }}"
+                                               style="cursor: pointer;">
+                                            <input type="radio" 
+                                                   name="question_{{ question.id }}" 
+                                                   value="{{ answer.id }}" 
+                                                   class="form-check-input"
+                                                   style="width: 20px; height: 20px; cursor: pointer;"
+                                                   onchange="selectAnswer({{ question.id }}, {{ answer.id }})">
+                                            <span class="text-slate-200 flex-grow-1">{{ answer.text }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                                
+                                <div class="mt-4 d-flex justify-content-between">
+                                    {% if not forloop.first %}
+                                        <button type="button" class="primary-btn px-6 py-2" onclick="previousQuestion()" style="background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);">
+                                            ← Oldingi
+                                        </button>
+                                    {% else %}
+                                        <div></div>
+                                    {% endif %}
+                                    
+                                    {% if forloop.last %}
+                                        <button type="button" class="primary-btn px-6 py-2" onclick="submitTest()" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                                            ✅ Testni Yakunlash
+                                        </button>
+                                    {% else %}
+                                        <button type="button" class="primary-btn px-6 py-2" onclick="nextQuestion()">
+                                            Keyingi →
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Question Navigation Grid -->
+                <div class="col-lg-3">
+                    <div class="solid-card p-4 sticky-top" style="top: 200px;">
+                        <h6 class="text-white font-semibold mb-3">Savollar</h6>
+                        <div class="d-flex flex-wrap gap-2" id="questionNav">
+                            {% for question in questions %}
+                                <button class="question-nav-btn solid-card px-3 py-2 text-sm font-semibold text-slate-300 border-white/20" 
+                                        data-question-id="{{ question.id }}"
+                                        onclick="showQuestion({{ question.id }})">
+                                    {{ forloop.counter }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-white/5 rounded-2xl border border-white/10">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="w-4 h-4 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600"></div>
+                                <small class="text-slate-300">Joriy savol</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="w-4 h-4 rounded-full bg-gradient-to-br from-green-500 to-green-600"></div>
+                                <small class="text-slate-300">Javob berilgan</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="w-4 h-4 rounded-full bg-white/10 border border-white/20"></div>
+                                <small class="text-slate-300">Javob berilmagan</small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -162,25 +189,29 @@
 
 <!-- Submit Confirmation Modal -->
 <div class="modal fade" id="submitModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Testni Tugatish</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1.5rem;">
+            <div class="modal-header border-white/10">
+                <h5 class="modal-title text-white">⚠️ Testni Yakunlash</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>Haqiqatan ham testni tugatmoqchimisiz?</p>
-                <p class="text-warning">⚠️ Testni tugatganingizdan keyin javoblarni o'zgartira olmaysiz!</p>
-                <div class="alert alert-info">
-                    <strong>Javoblar holati:</strong><br>
-                    Javob berilgan: <span id="answeredCount">0</span> / {{ total_questions }}<br>
-                    Javob berilmagan: <span id="unansweredCount">{{ total_questions }}</span>
+                <p class="text-slate-200 mb-3">Haqiqatan ham testni tugatmoqchimisiz?</p>
+                <div class="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl">
+                    <p class="text-yellow-400 mb-2">⚠️ Testni tugatganingizdan keyin javoblarni o'zgartira olmaysiz!</p>
+                    <p class="text-slate-300">
+                        <strong>Javoblar holati:</strong><br>
+                        Javob berilgan: <span id="answeredCount" class="text-green-400">0</span> / {{ total_questions }}<br>
+                        Javob berilmagan: <span id="unansweredCount" class="text-red-400">{{ total_questions }}</span>
+                    </p>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
-                <button type="button" class="btn btn-success" onclick="confirmSubmit()">
-                    ✅ Ha, Tugatish
+            <div class="modal-footer border-white/10">
+                <button type="button" class="px-4 py-2 rounded-full text-slate-300 bg-white/10 hover:bg-white/20 transition-all" data-bs-dismiss="modal">
+                    Bekor qilish
+                </button>
+                <button type="button" class="primary-btn px-6 py-2" onclick="confirmSubmit()" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                    ✅ Ha, Yakunlash
                 </button>
             </div>
         </div>
@@ -192,17 +223,27 @@
 const timerData = {{ timer_data|safe }};
 const durationMinutes = timerData.duration_minutes;
 const deadline = new Date(timerData.deadline);
-let currentQuestion = 1;
+let currentQuestion = {{ questions.first.id }};
 const totalQuestions = {{ total_questions }};
 const answers = {};
+let isSubmitted = false;
+
+// CSRF token
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
     updateTimer();
-    setInterval(updateTimer, 1000); // Har soniyada yangilash
+    setInterval(updateTimer, 1000);
     
-    // Auto-save har 30 sekundda
-    setInterval(autoSave, 30000);
+    // Load saved answers from sessionStorage
+    const savedAnswers = sessionStorage.getItem('testAnswers');
+    if (savedAnswers) {
+        const parsed = JSON.parse(savedAnswers);
+        Object.keys(parsed).forEach(questionId => {
+            selectAnswer(parseInt(questionId), parsed[questionId]);
+        });
+    }
 });
 
 // Timer funksiyasi
@@ -213,7 +254,9 @@ function updateTimer() {
     if (diff <= 0) {
         document.getElementById('timer').textContent = '⏰ VAQT TUGADI!';
         document.getElementById('timer').classList.add('timer-warning');
-        autoSubmit();
+        if (!isSubmitted) {
+            autoSubmit();
+        }
         return;
     }
     
@@ -221,7 +264,8 @@ function updateTimer() {
     const minutes = Math.floor((diff % 3600000) / 60000);
     const seconds = Math.floor((diff % 60000) / 1000);
     
-    document.getElementById('timer').textContent = 
+    const timerElement = document.getElementById('timer');
+    timerElement.textContent = 
         `⏱ ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     
     // Qolgan vaqt 10% dan kam bo'lsa, ogohlantirish
@@ -229,7 +273,7 @@ function updateTimer() {
     const remainingPercent = (diff / 1000) / totalSeconds;
     
     if (remainingPercent < 0.1) {
-        document.getElementById('timer').classList.add('timer-warning');
+        timerElement.classList.add('timer-warning');
     }
 }
 
@@ -252,12 +296,18 @@ function showQuestion(questionId) {
     });
     
     currentQuestion = questionId;
+    const questionNumber = getQuestionNumber(questionId);
     document.getElementById('questionCounter').textContent = 
-        `${getQuestionNumber(questionId)}/${totalQuestions}`;
+        `${questionNumber}/${totalQuestions}`;
     
     // Progress bar
-    const progress = (getQuestionNumber(questionId) / totalQuestions) * 100;
+    const progress = (questionNumber / totalQuestions) * 100;
     document.getElementById('progressBar').style.width = `${progress}%`;
+    
+    // MathJax ni yangilash
+    if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
+        MathJax.typesetPromise([document.getElementById(`question-${questionId}`)]).catch((err) => console.log('MathJax error:', err));
+    }
 }
 
 // Oldingi savol
@@ -299,6 +349,9 @@ function selectAnswer(questionId, answerId) {
     }
     
     updateAnswerCount();
+    
+    // Session storage'ga saqlash
+    sessionStorage.setItem('testAnswers', JSON.stringify(answers));
 }
 
 // Javoblar sonini yangilash
@@ -315,28 +368,6 @@ function getQuestionNumber(questionId) {
     return index + 1;
 }
 
-// Auto-save
-function autoSave() {
-    if (Object.keys(answers).length === 0) return;
-    
-    fetch("{% url 'attestatsiya:student:submit_test' %}", {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
-        },
-        body: JSON.stringify({
-            test_id: {{ test.id }},
-            answers: answers
-        })
-    }).then(response => response.json())
-      .then(data => {
-          if (data.success) {
-              console.log('Avto-saqlandi');
-          }
-      });
-}
-
 // Testni yuborish
 function submitTest() {
     if (Object.keys(answers).length === 0) {
@@ -344,18 +375,26 @@ function submitTest() {
         return;
     }
     
+    const unanswered = totalQuestions - Object.keys(answers).length;
+    if (unanswered > 0) {
+        document.getElementById('unansweredCount').textContent = unanswered;
+    }
+    
     $('#submitModal').modal('show');
 }
 
 // Tasdiqlab yuborish
 function confirmSubmit() {
+    if (isSubmitted) return;
+    isSubmitted = true;
+    
     $('#submitModal').modal('hide');
     
     fetch("{% url 'attestatsiya:student:submit_test' %}", {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            'X-CSRFToken': csrfToken
         },
         body: JSON.stringify({
             test_id: {{ test.id }},
@@ -367,35 +406,35 @@ function confirmSubmit() {
               window.location.href = data.redirect_url;
           } else {
               alert('Xatolik: ' + data.error);
+              isSubmitted = false;
           }
       }).catch(error => {
           alert('Xatolik yuz berdi: ' + error);
+          isSubmitted = false;
       });
 }
 
 // Vaqt tugaganda avtomatik yuborish
 function autoSubmit() {
-    if (Object.keys(answers).length > 0) {
-        confirmSubmit();
-    } else {
-        // Javob bo'sa, bo'sh yuborish
-        fetch("{% url 'attestatsiya:student:submit_test' %}", {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
-            },
-            body: JSON.stringify({
-                test_id: {{ test.id }},
-                answers: {}
-            })
-        }).then(response => response.json())
-          .then(data => {
-              if (data.success) {
-                  window.location.href = data.redirect_url;
-              }
-          });
-    }
+    if (isSubmitted) return;
+    isSubmitted = true;
+    
+    fetch("{% url 'attestatsiya:student:submit_test' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            test_id: {{ test.id }},
+            answers: answers
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              window.location.href = data.redirect_url;
+          }
+      });
 }
 </script>
 {% endblock %}

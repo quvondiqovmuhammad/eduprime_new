@@ -1,0 +1,110 @@
+{% extends 'boshqaruv/base_panel.html' %}
+{% load humanize %}
+
+{% block title %}Xaridlar - Boshqaruv Paneli{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">🛒 Xaridlar</h1>
+    
+    <!-- Search -->
+    <div class="solid-card p-6 mb-6">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+                <input type="text" 
+                       name="q" 
+                       value="{{ search_query }}"
+                       placeholder="Qidirish: foydalanuvchi, test nomi..." 
+                       class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+            </div>
+            <div>
+                <button type="submit" class="primary-btn w-full py-2.5 px-6 rounded-full text-sm font-semibold">
+                    🔍 Qidirish
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Purchases Table -->
+    <div class="solid-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-white/50 dark:bg-black/30">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">#</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Foydalanuvchi</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Test nomi</th>
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Summa</th>
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Sana</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/30 dark:divide-white/10">
+                    {% for purchase in page_obj %}
+                        <tr class="hover:bg-white/30 dark:hover:bg-white/5 transition-colors">
+                            <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+                                {{ forloop.counter }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                                        {{ purchase.wallet.user.first_name|first|default:purchase.wallet.user.username|first }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                                            {{ purchase.wallet.user.get_full_name|default:purchase.wallet.user.username }}
+                                        </p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">@{{ purchase.wallet.user.username }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-900 dark:text-white">
+                                {{ purchase.description|truncatewords:8 }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="text-sm font-bold text-red-500">
+                                    -{{ purchase.amount|intcomma }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right text-sm text-slate-600 dark:text-slate-400">
+                                {{ purchase.created_at|date:"d.m.Y H:i" }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                                <div class="text-4xl mb-2">📭</div>
+                                Xaridlar topilmadi
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="px-6 py-4 border-t border-white/30 dark:border-white/10">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Jami {{ page_obj.paginator.count }} ta xarid
+                    </p>
+                    <div class="flex gap-2">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}" 
+                               class="px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/50 dark:border-white/10 rounded-full text-sm hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                                ← Oldingi
+                            </a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}&q={{ search_query }}" 
+                               class="px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/50 dark:border-white/10 rounded-full text-sm hover:bg-white/70 dark:hover:bg-black/50 transition-all">
+                                Keyingi →
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

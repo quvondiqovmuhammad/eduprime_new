@@ -7,95 +7,122 @@
     <div class="row">
         <div class="col-12">
             <!-- Result Header -->
-            <div class="card mb-4">
-                <div class="card-body text-center">
-                    <h2 class="mb-3">{{ test.title }}</h2>
-                    <div class="row align-items-center">
-                        <div class="col-md-4">
-                            <div class="display-1 {% if result.percentage >= 60 %}text-success{% else %}text-danger{% endif %}">
-                                {{ result.percentage }}%
-                            </div>
-                            <p class="lead">{% if result.percentage >= 60 %}✅ O'tdingiz!{% else %}❌ O'tmadingiz{% endif %}</p>
+            <div class="solid-card p-6 mb-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-bold text-white mb-2">{{ test.title }}</h2>
+                    <p class="text-slate-300">Fan: {{ test.subject_name|default:"Umumiy" }}</p>
+                </div>
+
+                <div class="row align-items-center">
+                    <!-- Percentage Display -->
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="text-6xl font-black mb-2 {% if result.percentage >= 60 %}text-green-400{% elif result.percentage >= 40 %}text-yellow-400{% else %}text-red-400{% endif %}">
+                            {{ result.percentage }}%
                         </div>
-                        <div class="col-md-8">
-                            <div class="row text-center">
-                                <div class="col-4">
-                                    <div class="card bg-success text-white">
-                                        <div class="card-body">
-                                            <h3>{{ result.correct_count }}</h3>
-                                            <p class="mb-0">To'g'ri</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="card bg-danger text-white">
-                                        <div class="card-body">
-                                            <h3>{{ result.incorrect_count }}</h3>
-                                            <p class="mb-0">Noto'g'ri</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="card bg-warning text-dark">
-                                        <div class="card-body">
-                                            <h3>{{ result.unanswered_count }}</h3>
-                                            <p class="mb-0">Javob berilmagan</p>
-                                        </div>
-                                    </div>
+                        <p class="text-xl font-semibold {% if result.percentage >= 60 %}text-green-400{% elif result.percentage >= 40 %}text-yellow-400{% else %}text-red-400{% endif %}">
+                            {% if result.percentage >= 60 %}✅ O'tdingiz!{% elif result.percentage >= 40 %}⚠️ Qoniqarli{% else %}❌ O'tmadingiz{% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="col-md-8">
+                        <div class="row g-3">
+                            <div class="col-4">
+                                <div class="solid-card p-4 text-center bg-green-500/10 border-green-500/30">
+                                    <div class="text-4xl mb-2">✓</div>
+                                    <h3 class="text-3xl font-bold text-green-400 mb-1">{{ result.correct_count }}</h3>
+                                    <p class="text-sm text-slate-300">To'g'ri</p>
                                 </div>
                             </div>
-                            <div class="mt-3">
-                                <p class="mb-1"><strong>Jami savollar:</strong> {{ result.total_questions }}</p>
-                                <p class="mb-1"><strong>Ball:</strong> {{ attempt.score }}</p>
-                                <p class="mb-0"><strong>Vaqt:</strong> {{ attempt.completed_at|date:"d.m.Y H:i" }}</p>
+                            <div class="col-4">
+                                <div class="solid-card p-4 text-center bg-red-500/10 border-red-500/30">
+                                    <div class="text-4xl mb-2">✗</div>
+                                    <h3 class="text-3xl font-bold text-red-400 mb-1">{{ result.incorrect_count }}</h3>
+                                    <p class="text-sm text-slate-300">Noto'g'ri</p>
+                                </div>
                             </div>
+                            <div class="col-4">
+                                <div class="solid-card p-4 text-center bg-yellow-500/10 border-yellow-500/30">
+                                    <div class="text-4xl mb-2">?</div>
+                                    <h3 class="text-3xl font-bold text-yellow-400 mb-1">{{ result.unanswered_count }}</h3>
+                                    <p class="text-sm text-slate-300">Javob berilmagan</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-4 bg-white/5 rounded-2xl border border-white/10">
+                            <p class="text-slate-200 mb-1"><strong>Jami savollar:</strong> {{ result.total_questions }}</p>
+                            <p class="text-slate-200 mb-1"><strong>Ball:</strong> {{ attempt.score }}</p>
+                            <p class="text-slate-200 mb-0"><strong>Vaqt:</strong> {{ attempt.completed_at|date:"d.m.Y H:i" }}</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Detailed Answers -->
-            <div class="card">
-                <div class="card-header">
-                    <h4>📝 Batafsil Javoblar</h4>
-                </div>
-                <div class="card-body">
+            <div class="solid-card p-6 mb-6">
+                <h3 class="text-2xl font-bold text-white mb-4">📝 Batafsil Javoblar</h3>
+                
+                <div class="accordion" id="answersAccordion">
                     {% for item in questions_with_answers %}
-                        <div class="card mb-3 {% if item.is_correct %}border-success{% else %}border-danger{% endif %}">
-                            <div class="card-body">
+                        <div class="solid-card mb-3 {% if item.is_correct %}border-green-500/30{% else %}border-red-500/30{% endif %}">
+                            <div class="p-4">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div class="flex-grow-1">
-                                        <h5 class="card-title">
+                                        <h5 class="text-white font-semibold mb-2">
                                             {{ forloop.counter }}. {{ item.question.text }}
                                             {% if item.question.image %}
-                                                <br><img src="{{ item.question.image.url }}" class="img-fluid mt-2" style="max-height: 200px;">
+                                                <br><img src="{{ item.question.image.url }}" class="img-fluid mt-2 rounded-xl" style="max-height: 200px;">
                                             {% endif %}
                                         </h5>
                                         
                                         <div class="mt-3">
-                                            <p class="mb-2"><strong>Sizning javobingiz:</strong></p>
+                                            <p class="text-slate-300 mb-2"><strong>Sizning javobingiz:</strong></p>
                                             {% if item.selected_answer %}
-                                                <span class="badge {% if item.is_correct %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                                <span class="inline-block px-4 py-2 rounded-full text-sm font-semibold {% if item.is_correct %}bg-green-500/20 text-green-400 border border-green-500/30{% else %}bg-red-500/20 text-red-400 border border-red-500/30{% endif %}">
                                                     {{ item.selected_answer.text }}
                                                 </span>
                                             {% else %}
-                                                <span class="badge bg-secondary fs-6">Javob berilmagan</span>
+                                                <span class="inline-block px-4 py-2 rounded-full text-sm font-semibold bg-slate-500/20 text-slate-400 border border-slate-500/30">
+                                                    Javob berilmagan
+                                                </span>
                                             {% endif %}
                                         </div>
                                         
                                         {% if not item.is_correct %}
-                                            <div class="mt-2">
-                                                <p class="mb-1"><strong>To'g'ri javob:</strong></p>
-                                                <span class="badge bg-success fs-6">{{ item.correct_answer.text }}</span>
+                                            <div class="mt-3">
+                                                <p class="text-slate-300 mb-2"><strong>To'g'ri javob:</strong></p>
+                                                <span class="inline-block px-4 py-2 rounded-full text-sm font-semibold bg-green-500/20 text-green-400 border border-green-500/30">
+                                                    {{ item.correct_answer.text }}
+                                                </span>
+                                            </div>
+                                        {% endif %}
+
+                                        {% if test.youtube_link %}
+                                            <div class="mt-3">
+                                                <a href="{{ test.youtube_link }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-red-500/20 text-red-400 border border-red-500/30 rounded-full hover:bg-red-500/30 transition-all">
+                                                    <i class="fas fa-play-circle"></i>
+                                                    <span class="text-sm font-semibold">Video yechim</span>
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {% if lesson %}
+                                            <div class="mt-3">
+                                                <a href="{% url 'attestatsiya:student:lesson' test.id %}" 
+                                                   class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 rounded-full hover:bg-indigo-500/30 transition-all">
+                                                    <i class="fas fa-play-circle"></i>
+                                                    <span class="text-sm font-semibold">Dars videosini ko'rish</span>
+                                                </a>
                                             </div>
                                         {% endif %}
                                     </div>
                                     
                                     <div class="ms-3">
                                         {% if item.is_correct %}
-                                            <span class="display-4">✅</span>
+                                            <span class="text-5xl">✅</span>
                                         {% else %}
-                                            <span class="display-4">❌</span>
+                                            <span class="text-5xl">❌</span>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -106,12 +133,19 @@
             </div>
 
             <!-- Actions -->
-            <div class="mt-4 text-center">
-                <a href="{% url 'attestatsiya:student:available_tests' %}" class="btn btn-primary btn-lg">
+            <div class="text-center">
+                {% if test.lesson %}
+                    <a href="{% url 'attestatsiya:student:lesson' test.id %}" 
+                       class="primary-btn px-8 py-3 text-lg font-semibold me-3"
+                       style="background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);">
+                        📹 Dars Videosi
+                    </a>
+                {% endif %}
+                <a href="{% url 'attestatsiya:student:available_tests' %}" class="primary-btn px-8 py-3 text-lg font-semibold {% if test.lesson %}ms-3{% endif %}">
                     📚 Boshqa Testlar
                 </a>
                 {% if request.user.user_type == 'student' %}
-                    <a href="{% url 'attestatsiya:student:history' %}" class="btn btn-secondary btn-lg ms-2">
+                    <a href="{% url 'attestatsiya:student:history' %}" class="primary-btn px-8 py-3 text-lg font-semibold ms-3" style="background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);">
                         📊 Tarix
                     </a>
                 {% endif %}

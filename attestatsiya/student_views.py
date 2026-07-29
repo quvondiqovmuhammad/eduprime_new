@@ -8,7 +8,7 @@ from django.utils import timezone
 import json
 
 from core.models import TeacherSubjectPermission
-from .models import AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaAnswer, AttestatsiyaTestAttempt, AttestatsiyaStudentAnswer, AttestatsiyaTestResult, create_attestatsiya_test_result
+from .models import AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaAnswer, AttestatsiyaTestAttempt, AttestatsiyaStudentAnswer, AttestatsiyaTestResult, AttestatsiyaLesson, create_attestatsiya_test_result
 
 
 @login_required
@@ -295,7 +295,7 @@ def test_result_view(request, attempt_id):
     # Ruxsat tekshiruvi: o'zi, test muallifi, admin, yoki attestatsiya o'qituvchisi
     is_owner = attempt.student == request.user
     is_author = attempt.test.author == request.user
-    is_admin = request.user.user_type in ['admin', 'superadmin']
+    is_admin = request.user.user_type == 'admin' or request.user.is_superuser
     has_permission = TeacherSubjectPermission.objects.filter(
         teacher=request.user, app_label='attestatsiya'
     ).exists()
@@ -311,6 +311,9 @@ def test_result_view(request, attempt_id):
     
     # TestResult ni yaratish (agar mavjud bo'lmasa)
     result = create_attestatsiya_test_result(attempt)
+    
+    # Dars videosini olish (agar mavjud bo'lsa)
+    lesson = getattr(attempt.test, 'lesson', None)
     
     # Barcha javoblarni olish
     student_answers = attempt.student_answers.select_related('question', 'selected_answer').all().order_by('question__order')
@@ -331,6 +334,7 @@ def test_result_view(request, attempt_id):
         'result': result,
         'questions_with_answers': questions_with_answers,
         'test': attempt.test,
+        'lesson': lesson,
     }
     
     return render(request, 'attestatsiya/test_result.html', context)
@@ -371,3 +375,38 @@ def student_history_view(request):
     }
     
     return render(request, 'attestatsiya/student_history.html', context)
+
+
+@login_required
+def student_lesson_view(request, test_id):
+    """O'quvchi uchun dars videosini ko'rish"""
+    if request.user.user_type != 'student':
+        messages.error(request, "Sizda bu sahifaga kirish huquqi yo'q.")
+        return redirect('users:login')
+    
+    test = get_object_or_404(AttestatsiyaTest, id=test_id, status='active')
+    
+    # Tekshirish: student testni sotib olganmi yoki bepulmi
+    has_purchased = hasattr(request.user, 'wallet') and \
+                   request.user.wallet.transactions.filter(
+                       transaction_type='purchase',
+                       description__contains=test.title
+                   ).exists()
+    
+    if not (has_purchased or test.price == 0):
+        messages.error(request, "Bu testni sotib olishishingiz kerak.")
+        return redirect('attestatsiya:student:available_tests')
+    
+    # Dars videosini olish
+    try:
+        lesson = test.lesson
+    except AttestatsiyaLesson.DoesNotExist:
+        messages.info(request, "Bu test uchun hali dars videosi qo'shilmagan.")
+        return redirect('attestatsiya:student:available_tests')
+    
+    context = {
+        'test': test,
+        'lesson': lesson,
+    }
+    
+    return render(request, 'attestatsiya/student_lesson.html', context)

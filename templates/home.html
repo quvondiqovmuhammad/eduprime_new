@@ -61,7 +61,7 @@
     </p>
 
     <div class="mt-2 mb-10 flex justify-center w-full">
-        <a href="{% if request.user.is_authenticated %}{% url 'users:dashboard_dispatcher' %}{% else %}{% url 'users:login' %}{% endif %}" class="inline-flex items-center gap-2 px-10 py-4 bg-white/80 text-black dark:bg-black/60 dark:text-white backdrop-blur-md rounded-full font-bold text-lg border border-white/40 dark:border-white/10 hover:scale-105 transition-all cursor-pointer relative z-50">
+        <a href="{% if request.user.is_authenticated %}{% url 'core:test_selection' %}{% else %}{% url 'users:login' %}{% endif %}" class="inline-flex items-center gap-2 px-10 py-4 bg-white/80 text-black dark:bg-black/60 dark:text-white backdrop-blur-md rounded-full font-bold text-lg border border-white/40 dark:border-white/10 hover:scale-105 transition-all cursor-pointer relative z-50">
             <span>Boshlash</span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"></path>

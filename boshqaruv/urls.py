@@ -1,0 +1,23 @@
+from django.urls import path
+from . import views
+
+app_name = 'boshqaruv'
+
+urlpatterns = [
+    path('', views.dashboard, name='dashboard'),
+    path('foydalanuvchilar/', views.user_list, name='user_list'),
+    path('foydalanuvchilar/<int:user_id>/tahrirlash/', views.user_edit, name='user_edit'),
+    path('ustoz-ruxsatlari/', views.teacher_permissions, name='teacher_permissions'),
+    path('ustoz-ruxsatlari/berish/', views.grant_permission, name='grant_permission'),
+    path('ustoz-ruxsatlari/<int:permission_id>/bekor/', views.revoke_permission, name='revoke_permission'),
+    path('moliya/umumiy/', views.finance_overview, name='finance'),
+    path('moliya/', views.finance_search_view, name='finance_search'),
+    path('moliya/<int:user_id>/deposit/', views.finance_deposit_view, name='finance_deposit'),
+    path('moliya/<int:user_id>/withdraw/', views.finance_withdraw_view, name='finance_withdraw'),
+    path('xaridlar/', views.purchases_view, name='purchases'),
+    path('urinishlar/', views.attempts_view, name='attempts'),
+    path('test/<int:test_id>/reyting/', views.test_leaderboard_view, name='test_leaderboard'),
+    path('adminlar/', views.admin_management, name='admin_management'),
+    path('adminlar/<int:user_id>/tavsif/', views.promote_to_admin, name='promote_to_admin'),
+    path('adminlar/<int:user_id>/tushir/', views.demote_admin, name='demote_admin'),
+]

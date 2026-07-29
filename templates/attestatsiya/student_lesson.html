@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} - EduPrime{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 mb-6 text-sm">
+        <a href="{% url 'attestatsiya:student:available_tests' %}" class="text-indigo-400 hover:text-indigo-300 transition-colors">
+            📚 Testlar
+        </a>
+        <span class="text-slate-500">/</span>
+        <a href="{% url 'attestatsiya:student:test_result' test.id %}" class="text-indigo-400 hover:text-indigo-300 transition-colors">
+            {{ test.title }}
+        </a>
+        <span class="text-slate-500">/</span>
+        <span class="text-slate-300">Dars videosi</span>
+    </div>
+
+    <!-- Lesson Header -->
+    <div class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] shadow-xl p-6 mb-6">
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">{{ lesson.title }}</h1>
+                <p class="text-slate-600 dark:text-slate-300">
+                    Test: <a href="{% url 'attestatsiya:student:test_result' test.id %}" class="text-indigo-400 hover:text-indigo-300">{{ test.title }}</a>
+                </p>
+            </div>
+            <span class="px-4 py-2 bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 rounded-full text-sm font-semibold">
+                📹 Video dars
+            </span>
+        </div>
+    </div>
+
+    <!-- Video Player -->
+    <div class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] shadow-xl p-6 mb-6">
+        {% if lesson.get_hls_url %}
+            <div class="relative w-full" style="padding-bottom: 56.25%;">
+                <video 
+                    id="lessonVideo"
+                    class="absolute top-0 left-0 w-full h-full rounded-2xl"
+                    controls
+                    controlsList="nodownload"
+                    preload="metadata"
+                    poster="{% if test.cover_image %}{{ test.cover_image.url }}{% endif %}"
+                >
+                    <source src="{{ lesson.get_hls_url }}" type="application/x-mpegURL">
+                    Sizning brauzeringiz video oynatishni qo'llab-quvvatlamaydi.
+                </video>
+            </div>
+            <p class="text-xs text-slate-400 mt-3 text-center">
+                💡 Video to'g'ri o'ynalmasa, brauzeringizni yangilang yoki boshqa brauzer sinab ko'ring.
+            </p>
+        {% elif lesson.video %}
+            <div class="relative w-full" style="padding-bottom: 56.25%;">
+                <video 
+                    id="lessonVideo"
+                    class="absolute top-0 left-0 w-full h-full rounded-2xl"
+                    controls
+                    controlsList="nodownload"
+                    preload="metadata"
+                    poster="{% if test.cover_image %}{{ test.cover_image.url }}{% endif %}"
+                >
+                    <source src="{{ lesson.get_video_url }}" type="video/mp4">
+                    Sizning brauzeringiz video oynatishni qo'llab-quvvatlamaydi.
+                </video>
+            </div>
+        {% else %}
+            <div class="text-center py-16">
+                <div class="text-6xl mb-4">⚠️</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Video topilmadi</h3>
+                <p class="text-slate-600 dark:text-slate-300">Bu dars uchun video hali yuklanmagan.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Test Information -->
+    <div class="bg-white/70 dark:bg-black/50 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] shadow-xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">📝 Test Ma'lumotlari</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white/50 dark:bg-black/30 rounded-2xl p-4 border border-white/30 dark:border-white/10">
+                <p class="text-sm text-slate-400 mb-1">Test nomi</p>
+                <p class="text-lg font-semibold text-slate-900 dark:text-white">{{ test.title }}</p>
+            </div>
+            <div class="bg-white/50 dark:bg-black/30 rounded-2xl p-4 border border-white/30 dark:border-white/10">
+                <p class="text-sm text-slate-400 mb-1">Fan</p>
+                <p class="text-lg font-semibold text-slate-900 dark:text-white">{{ test.subject_name|default:"Umumiy" }}</p>
+            </div>
+            <div class="bg-white/50 dark:bg-black/30 rounded-2xl p-4 border border-white/30 dark:border-white/10">
+                <p class="text-sm text-slate-400 mb-1">Vaqt chegarasi</p>
+                <p class="text-lg font-semibold text-slate-900 dark:text-white">⏱ {{ test.time_limit }} daqiqa</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap gap-4 justify-center">
+        <a href="{% url 'attestatsiya:student:take_test' test.id %}" 
+           class="primary-btn px-8 py-3 text-lg font-semibold"
+           style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+            🚀 Testni Boshlash
+        </a>
+        <a href="{% url 'attestatsiya:student:available_tests' %}" 
+           class="primary-btn px-8 py-3 text-lg font-semibold"
+           style="background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);">
+            📚 Boshqa Testlar
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -148,21 +148,6 @@ def create_attestatsiya_test_result(attempt):
         
         return result
 
-class AttestatsiyaPurchase(models.Model):
-    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='purchased_attestatsiya_tests')
-    test = models.ForeignKey(AttestatsiyaTest, on_delete=models.CASCADE, related_name='purchases')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    purchased_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ('student', 'test')
-        verbose_name = "Test xaridi"
-        verbose_name_plural = "6. Test xaridlari"
-
-    def __str__(self):
-        return f"{self.student.username} - {self.test.title}"
-
-
 class AttestatsiyaLesson(models.Model):
     test = models.OneToOneField(
         AttestatsiyaTest,

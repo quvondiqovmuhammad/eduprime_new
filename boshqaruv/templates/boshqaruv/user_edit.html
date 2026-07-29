@@ -1,0 +1,183 @@
+{% extends 'boshqaruv/base_panel.html' %}
+
+{% block title %}Foydalanuvchini Tahrirlash - Boshqaruv Paneli{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">✏️ Foydalanuvchini Tahrirlash</h1>
+    
+    <div class="solid-card p-8">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- User Info -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">👤 Asosiy Ma'lumotlar</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Username</label>
+                        <input type="text" 
+                               value="{{ target_user.username }}" 
+                               disabled
+                               class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 px-4 py-2.5 rounded-full text-sm cursor-not-allowed">
+                        <p class="text-xs text-slate-500 mt-1">Username ni o'zgartirib bo'lmaydi</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ism</label>
+                        <input type="text" 
+                               name="first_name" 
+                               value="{{ target_user.first_name }}"
+                               class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Familiya</label>
+                        <input type="text" 
+                               name="last_name" 
+                               value="{{ target_user.last_name }}"
+                               class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Email</label>
+                        <input type="email" 
+                               name="email" 
+                               value="{{ target_user.email }}"
+                               class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Telefon</label>
+                        <input type="text" 
+                               name="phone_number" 
+                               value="{{ target_user.phone_number }}"
+                               class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" 
+                                   name="is_active" 
+                                   {% if target_user.is_active %}checked{% endif %}
+                                   class="w-5 h-5 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-2 focus:ring-indigo-500">
+                            <span class="ml-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Faol</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Role Selection -->
+            {% if is_superuser %}
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">🔑 Rol (Tizim egasi - Cheklovsiz)</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="user_type" value="student" {% if target_user.user_type == 'student' %}checked{% endif %} class="hidden peer">
+                        <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
+                            <div class="text-center">
+                                <div class="text-2xl mb-2">👨‍🎓</div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Talaba</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="cursor-pointer">
+                        <input type="radio" name="user_type" value="teacher" {% if target_user.user_type == 'teacher' %}checked{% endif %} class="hidden peer">
+                        <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
+                            <div class="text-center">
+                                <div class="text-2xl mb-2">👨‍🏫</div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Ustoz</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="cursor-pointer">
+                        <input type="radio" name="user_type" value="admin" {% if target_user.user_type == 'admin' %}checked{% endif %} class="hidden peer">
+                        <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
+                            <div class="text-center">
+                                <div class="text-2xl mb-2">👨‍💼</div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Admin</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+
+                </div>
+            </div>
+            {% else %}
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">🔑 Rol (Admin - Cheklangan)</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="user_type" value="student" {% if target_user.user_type == 'student' %}checked{% endif %} class="hidden peer" {% if target_user.user_type == 'admin' %}disabled{% endif %}>
+                        <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
+                            <div class="text-center">
+                                <div class="text-2xl mb-2">👨‍🎓</div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Talaba</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="cursor-pointer">
+                        <input type="radio" name="user_type" value="teacher" {% if target_user.user_type == 'teacher' %}checked{% endif %} class="hidden peer" {% if target_user.user_type == 'admin' %}disabled{% endif %}>
+                        <div class="p-4 rounded-xl border-2 border-white/50 dark:border-white/10 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all hover:bg-white/50 dark:hover:bg-white/5">
+                            <div class="text-center">
+                                <div class="text-2xl mb-2">👨‍🏫</div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Ustoz</p>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+                {% if target_user.user_type == 'admin' %}
+                <p class="text-xs text-amber-500 mt-2">⚠️ Ushbu foydalanuvchi admin. Rolini o'zgartirish uchun tizim egasi (superuser) kerak.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            <!-- Admin Profile Settings -->
+            {% if target_user.user_type == 'admin' or is_superuser %}
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">⚙️ Admin Sozlamalari</h2>
+                <div class="bg-white/50 dark:bg-black/30 rounded-2xl p-6 border border-white/30 dark:border-white/10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Bo'lim</label>
+                            <input type="text" 
+                                   name="department" 
+                                   value="{{ target_user.admin_profile.department|default:'' }}"
+                                   placeholder="Masalan: Ta'lim, Moliya..."
+                                   class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" 
+                                       name="can_manage_users" 
+                                       {% if target_user.admin_profile.can_manage_users %}checked{% endif %}
+                                       class="w-5 h-5 rounded border-2 border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-2 focus:ring-indigo-500">
+                                <div class="ml-3">
+                                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Foydalanuvchilarni boshqara oladi</span>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Foydalanuvchilarni ko'rish va tahrirlash huquqi</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Actions -->
+            <div class="flex gap-4">
+                <button type="submit" class="primary-btn px-8 py-3 text-lg font-semibold">
+                    💾 Saqlash
+                </button>
+                <a href="{% url 'boshqaruv:user_list' %}" 
+                   class="px-8 py-3 text-lg font-semibold bg-slate-500/20 text-slate-400 border border-slate-500/30 rounded-full hover:bg-slate-500/30 transition-all">
+                    ❌ Bekor qilish
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

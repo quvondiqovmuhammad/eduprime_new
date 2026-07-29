@@ -9,9 +9,15 @@ class AnswerInline(admin.TabularInline):
     model = AttestatsiyaAnswer
     extra = 4
 
+class AnswerAdmin(admin.ModelAdmin):
+    list_display = ['question', 'text', 'is_correct']
+    list_filter = ['is_correct', 'question__test']
+    search_fields = ['text', 'question__text']
+
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ['text', 'test', 'order']
     list_filter = ['test']
+    search_fields = ['text']
     inlines = [AnswerInline]
 
 class TestAdmin(admin.ModelAdmin):
@@ -32,6 +38,7 @@ class TestResultAdmin(admin.ModelAdmin):
 
 admin.site.register(AttestatsiyaTest, TestAdmin)
 admin.site.register(AttestatsiyaQuestion, QuestionAdmin)
+admin.site.register(AttestatsiyaAnswer, AnswerAdmin)
 admin.site.register(AttestatsiyaTestAttempt, TestAttemptAdmin)
 admin.site.register(AttestatsiyaStudentAnswer)
 admin.site.register(AttestatsiyaTestResult, TestResultAdmin)
