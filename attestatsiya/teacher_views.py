@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction as db_transaction
 from django.db.models import F
 
-from .models import AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaTestAttempt, AttestatsiyaTestResult, AttestatsiyaLesson
+from .models import AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaTestAttempt
 from .forms import AttestatsiyaTestForm, AttestatsiyaQuestionForm, AnswerFormSet, AttestatsiyaLessonForm
 
 @login_required

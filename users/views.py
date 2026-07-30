@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
+
 from django.contrib import messages
 from boshqaruv.utils import get_user_profile_data
 
@@ -186,7 +186,7 @@ def dashboard_dispatcher(request):
         
     return redirect('users:home')
 
-from attestatsiya.models import AttestatsiyaTestAttempt, AttestatsiyaTestResult
+from attestatsiya.models import AttestatsiyaTestAttempt
 
 @login_required
 def student_dashboard(request):

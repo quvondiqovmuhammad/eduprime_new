@@ -33,11 +33,6 @@ except ImportError:
     UmumiyTest = None
     UmumiyTestAttempt = None
 
-try:
-    from full_test.models import FullTest, FullTestAttempt
-except ImportError:
-    FullTest = None
-    FullTestAttempt = None
 
 
 def get_user_profile_data(target_user):
@@ -78,10 +73,7 @@ def get_user_profile_data(target_user):
         if UmumiyTestAttempt:
             for a in UmumiyTestAttempt.objects.filter(student=target_user).select_related('test'):
                 attempts.append({'app': 'Umumiy', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-        if FullTestAttempt:
-            for a in FullTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'Full Test', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-                
+
         # Saralash (eng oxirgisi birinchi)
         attempts.sort(key=lambda x: x['date'] if x['date'] else timezone.now(), reverse=True)
         context['attempts'] = attempts
@@ -113,16 +105,10 @@ def get_user_profile_data(target_user):
         if UmumiyTest:
             for t in UmumiyTest.objects.filter(author=target_user):
                 tests_created.append({'app': 'Umumiy', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-        if FullTest:
-            for t in FullTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'Full Test', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-                
+
         context['tests_created'] = tests_created
         
-        # Ustoz ruxsatlari
-        permissions = TeacherSubjectPermission.objects.filter(teacher=target_user)
-        context['permissions'] = permissions
-        
+
     elif target_user.user_type in ['admin', 'finance'] or getattr(target_user, 'is_superuser', False):
         # Moliya/Admin/Superadmin xodimlar uchun, barcha tranzaksiyalar yig'indisi
         context['finance_transactions'] = Transaction.objects.filter(sender=target_user).order_by('-created_at')

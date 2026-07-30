@@ -23,7 +23,8 @@ urlpatterns = [
     path('adminlar/<int:user_id>/tavsif/', views.promote_to_admin, name='promote_to_admin'),
     path('adminlar/<int:user_id>/tushir/', views.demote_admin, name='demote_admin'),
     
-    # Fan / Exam turiga qarab statistika
     path('fan/<str:exam_type>/', views.exam_analytics, name='exam_analytics'),
+    path('fan/<str:exam_type>/ustozlar/', views.exam_teachers, name='exam_teachers'),
+    path('fan/<str:exam_type>/ustozlar/biriktirish/', views.attach_exam_teacher, name='attach_exam_teacher'),
     path('fan/<str:exam_type>/chart-data/', views.exam_chart_data, name='exam_chart_data'),
 ]

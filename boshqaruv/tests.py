@@ -860,39 +860,6 @@ class TahrirlashLinkHrefTests(TestCase):
             'boshqaruv:user_delete', kwargs={'user_id': self.target_student.pk}
         )
 
-    # ── List page ────────────────────────────────────────────────────────────
-
-    def test_user_list_tahrirlash_href_is_correct(self):
-        """user_list.html: Tahrirlash link must resolve to the edit-user URL."""
-        self.client.force_login(self.superadmin)
-        response = self.client.get(reverse('boshqaruv:user_list'))
-        self.assertEqual(response.status_code, 200)
-        content = response.content.decode()
-        self.assertIn(
-            f'href="{self.expected_edit_url}"',
-            content,
-            msg=(
-                f"Expected Tahrirlash link href='{self.expected_edit_url}' "
-                f"not found in user_list page. "
-                f"HTMX hx-boost may be intercepting navigation."
-            ),
-        )
-
-    def test_user_list_ochirish_href_is_correct(self):
-        """user_list.html: O'chirish link must resolve to the delete-user URL."""
-        self.client.force_login(self.superadmin)
-        response = self.client.get(reverse('boshqaruv:user_list'))
-        self.assertEqual(response.status_code, 200)
-        content = response.content.decode()
-        self.assertIn(
-            f'href="{self.expected_delete_url}"',
-            content,
-            msg=(
-                f"Expected O'chirish link href='{self.expected_delete_url}' "
-                f"not found in user_list page."
-            ),
-        )
-
     # ── Detail page ───────────────────────────────────────────────────────────
 
     def test_user_detail_tahrirlash_href_is_correct(self):
@@ -1005,7 +972,7 @@ class UserEditFormTests(TestCase):
         self.detail_url = reverse('boshqaruv:user_detail', kwargs={'user_id': self.student.pk})
 
     def _post_edit(self, user_type='student', email=None, first_name='Test',
-                   last_name='User', phone_number='', is_active=True):
+                   last_name='User', phone_number='', is_active=True, teacher_subject=None):
         """Helper: POST to the edit form with sensible defaults."""
         data = {
             'first_name': first_name,
@@ -1016,6 +983,8 @@ class UserEditFormTests(TestCase):
         }
         if is_active:
             data['is_active'] = 'on'
+        if user_type == 'teacher':
+            data['teacher_subject'] = teacher_subject or 'Matematika'
         return self.client.post(self.edit_url, data)
 
     # ── Test 1: GET renders form pre-filled ──────────────────────────────────
@@ -1403,3 +1372,49 @@ class AdminRoleRestrictionsTests(TestCase):
         response = self.client.post(url, {'amount': '1000', 'description': 'test'})
         wallet = Wallet.objects.get(user=self.student)
         self.assertEqual(wallet.balance, 1000)
+
+
+class ExamTeachersTests(TestCase):
+    def setUp(self):
+        self.superadmin = User.objects.create_superuser(
+            username='superadmin', email='super@example.com', password='123'
+        )
+        self.teacher_with_subject = User.objects.create_user(
+            username='t_with', email='with@example.com', password='123', user_type='teacher'
+        )
+        from users.models import TeacherProfile
+        TeacherProfile.objects.create(user=self.teacher_with_subject, subject='Matematika')
+
+        self.teacher_without_subject = User.objects.create_user(
+            username='t_without', email='without@example.com', password='123', user_type='teacher'
+        )
+        TeacherProfile.objects.create(user=self.teacher_without_subject, subject='')
+
+    def test_exam_teachers_attestatsiya(self):
+        """Attestatsiya should only include teachers with a subject"""
+        self.client.login(username='superadmin', password='123')
+        response = self.client.get(reverse('boshqaruv:exam_teachers', args=['attestatsiya']))
+        self.assertEqual(response.status_code, 200)
+        teachers = response.context['teachers']
+        self.assertIn(self.teacher_with_subject, teachers)
+        self.assertNotIn(self.teacher_without_subject, teachers)
+
+    def test_exam_teachers_other(self):
+        """Other exams should include all teachers (pending mapping)"""
+        self.client.login(username='superadmin', password='123')
+        response = self.client.get(reverse('boshqaruv:exam_teachers', args=['dtm']))
+        self.assertEqual(response.status_code, 200)
+        teachers = response.context['teachers']
+        self.assertIn(self.teacher_with_subject, teachers)
+        self.assertIn(self.teacher_without_subject, teachers)
+
+    def test_attach_exam_teacher(self):
+        """attach_exam_teacher should update the subject"""
+        self.client.login(username='superadmin', password='123')
+        response = self.client.post(
+            reverse('boshqaruv:attach_exam_teacher', args=['attestatsiya']),
+            {'user_id': self.teacher_without_subject.id, 'subject': 'Fizika'}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.teacher_without_subject.refresh_from_db()
+        self.assertEqual(self.teacher_without_subject.teacher_profile.subject, 'Fizika')

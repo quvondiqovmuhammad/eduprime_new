@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import AttestatsiyaTestResult
-from users.models import StudentProfile, UserCategoryRating
+from users.models import UserCategoryRating
 
 @receiver(post_save, sender=AttestatsiyaTestResult)
 def award_points_on_test_completion(sender, instance, created, **kwargs):

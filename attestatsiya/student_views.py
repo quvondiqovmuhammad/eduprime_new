@@ -8,7 +8,7 @@ from django.utils import timezone
 import json
 
 
-from .models import AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaAnswer, AttestatsiyaTestAttempt, AttestatsiyaStudentAnswer, AttestatsiyaTestResult, AttestatsiyaLesson, create_attestatsiya_test_result
+from .models import AttestatsiyaTest, AttestatsiyaAnswer, AttestatsiyaTestAttempt, AttestatsiyaStudentAnswer, AttestatsiyaLesson, create_attestatsiya_test_result
 
 
 @login_required

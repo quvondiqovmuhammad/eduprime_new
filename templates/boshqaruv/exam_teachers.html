@@ -1,0 +1,113 @@
+{% extends 'boshqaruv/base_panel.html' %}
+
+{% block title %}{{ title }} - Boshqaruv Paneli{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <a href="{% url 'boshqaruv:exam_analytics' exam_type %}" class="text-sm text-slate-500 hover:text-indigo-500 mb-2 inline-block"><i class="fas fa-arrow-left mr-1"></i> Statistikaga qaytish</a>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">👨‍🏫 {{ title }}</h1>
+        <p class="text-slate-500">Bu ro'yxatga kiritilgan ustozlar ushbu tizimda ishlash huquqiga ega.</p>
+    </div>
+    
+    <button onclick="document.getElementById('attach-modal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
+        <i class="fas fa-plus"></i>
+        O'qituvchi biriktirish
+    </button>
+</div>
+
+<!-- Teachers Table -->
+<div class="solid-card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-white/50 dark:bg-black/30">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Foydalanuvchi</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Fan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/30 dark:divide-white/10">
+                {% for teacher in teachers %}
+                    <tr class="hover:bg-white/30 dark:hover:bg-white/5 transition-colors cursor-pointer" onclick="window.location.href='{% url 'boshqaruv:user_detail' teacher.id %}'">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3 group">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm group-hover:shadow-lg group-hover:scale-105 transition-all">
+                                    {{ teacher.first_name|first|default:teacher.username|first }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-indigo-400 transition-colors">
+                                        {{ teacher.get_full_name|default:teacher.username }}
+                                    </p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">@{{ teacher.username }} | {{ teacher.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if teacher.teacher_profile.subject %}
+                                <span class="px-3 py-1 text-xs font-medium bg-blue-500/10 text-blue-500 rounded-full border border-blue-500/20">{{ teacher.teacher_profile.subject }}</span>
+                            {% else %}
+                                <span class="text-xs text-gray-500">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                            <div class="text-4xl mb-2">📭</div>
+                            Hozircha ustozlar biriktirilmagan
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Attach Modal -->
+<div id="attach-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-700">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">O'qituvchi Biriktirish</h3>
+            <button onclick="document.getElementById('attach-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="POST" action="{% url 'boshqaruv:attach_exam_teacher' exam_type %}">
+            {% csrf_token %}
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+                    Ro'yxatda faqat fani belgilanmagan ustozlar ko'rsatilgan. Ustozga fan belgilashingiz bilan u ushbu ro'yxatga qo'shiladi.
+                </p>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ustozni tanlang</label>
+                    <select name="user_id" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Tanlang --</option>
+                        {% for t in unassigned_teachers %}
+                            <option value="{{ t.id }}">{{ t.get_full_name|default:t.username }} (@{{ t.username }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Fanini belgilang</label>
+                    <select name="subject" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Fan tanlang --</option>
+                        {% for val, name in SUBJECT_CHOICES %}
+                            <option value="{{ val }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex justify-end gap-3">
+                <button type="button" onclick="document.getElementById('attach-modal').classList.add('hidden')" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    Bekor qilish
+                </button>
+                <button type="submit" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
+                    Saqlash
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

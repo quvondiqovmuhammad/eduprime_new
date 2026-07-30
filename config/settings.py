@@ -54,7 +54,6 @@ INSTALLED_APPS = [
     'milliy',
     'attestatsiya',
     'umumiy',
-    'full_test',
     'core',
     'boshqaruv',
 ]

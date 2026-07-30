@@ -6,12 +6,11 @@ from django.utils import timezone
 from django.db import transaction as db_transaction
 from decimal import Decimal
 from django.urls import reverse
-from datetime import datetime, timedelta
-
+from datetime import datetime
 from .decorators import admin_required, superuser_required, finance_access_required
-from users.models import CustomUser, Wallet, Transaction, AdminProfile, TeacherProfile
+from users.models import CustomUser, Wallet, Transaction, AdminProfile, SUBJECT_CHOICES
 
-from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt, AttestatsiyaTestResult
+from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt
 from .utils import get_user_profile_data
 
 # Import test models with error handling
@@ -45,12 +44,6 @@ except ImportError:
     UmumiyTest = None
     UmumiyTestAttempt = None
 
-try:
-    from full_test.models import FullTest, FullTestAttempt
-except ImportError:
-    FullTest = None
-    FullTestAttempt = None
-
 
 @login_required
 @finance_access_required
@@ -75,8 +68,6 @@ def dashboard(request):
         total_tests += MilliyTest.objects.count()
     if UmumiyTest:
         total_tests += UmumiyTest.objects.count()
-    if FullTest:
-        total_tests += FullTest.objects.count()
     
     # Bugungi test topshirishlar
     total_attempts_today = AttestatsiyaTestAttempt.objects.filter(
@@ -100,10 +91,6 @@ def dashboard(request):
         ).count()
     if UmumiyTestAttempt:
         total_attempts_today += UmumiyTestAttempt.objects.filter(
-            started_at__date=timezone.now().date()
-        ).count()
-    if FullTestAttempt:
-        total_attempts_today += FullTestAttempt.objects.filter(
             started_at__date=timezone.now().date()
         ).count()
     
@@ -157,6 +144,10 @@ def user_list(request):
     
     if user_type_filter:
         users = users.filter(user_type=user_type_filter)
+        
+    subject_filter = request.GET.get('subject', '')
+    if user_type_filter == 'teacher' and subject_filter:
+        users = users.filter(teacher_profile__subject=subject_filter)
     
     # Saralash
     sort_by = request.GET.get('sort', 'newest')
@@ -177,7 +168,9 @@ def user_list(request):
         'page_obj': page_obj,
         'search_query': search_query,
         'user_type_filter': user_type_filter,
+        'subject_filter': subject_filter,
         'sort_by': sort_by,
+        'SUBJECT_CHOICES': SUBJECT_CHOICES,
     }
     
     return render(request, 'boshqaruv/user_list.html', context)
@@ -326,10 +319,6 @@ def user_delete(request, user_id):
         has_dependent = True
         dependent_reasons.append("Umumiy testlar yoki urinishlar mavjud")
         
-    if FullTestAttempt and (FullTestAttempt.objects.filter(student=target_user).exists() or FullTest.objects.filter(author=target_user).exists()):
-        has_dependent = True
-        dependent_reasons.append("To'liq testlar yoki urinishlar mavjud")
-
     if request.method == 'POST':
         if has_dependent:
             target_user.is_active = False
@@ -727,10 +716,7 @@ def exam_analytics(request, exam_type):
         
     title = APP_LABELS[exam_type]
     
-    # 1. Teachers for this exam (since exam types are distinct from subjects, we show all teachers or leave empty)
-    # Actually, let's just get teachers who might be relevant, or all teachers for now.
-    teachers = CustomUser.objects.filter(user_type='teacher').distinct()
-    
+    # Teachers list has been moved to its own dedicated view (exam_teachers)
     # 2 & 3. Stats and Attempts
     test_count = 0
     attempts_count = 0
@@ -753,11 +739,81 @@ def exam_analytics(request, exam_type):
     context = {
         'exam_type': exam_type,
         'title': title,
-        'teachers': teachers,
+        'title': title,
         'test_count': test_count,
         'attempts_count': attempts_count,
     }
     return render(request, 'boshqaruv/exam_analytics.html', context)
+
+
+@login_required
+@admin_required
+def exam_teachers(request, exam_type):
+    """Specific exam teachers dedicated page"""
+    from django.http import Http404
+    
+    APP_LABELS = {
+        'attestatsiya': 'Attestatsiya',
+        'dtm': 'DTM',
+        'ielts': 'IELTS',
+        'sat': 'SAT',
+        'milliy': 'Milliy',
+        'core': 'Umumiy',
+    }
+    
+    if exam_type not in APP_LABELS:
+        raise Http404("Bunday fan mavjud emas")
+        
+    title = f"{APP_LABELS[exam_type]} - O'qituvchilar"
+    
+    # Per-exam-type mapping rules
+    if exam_type == 'attestatsiya':
+        # Attestatsiya accepts any teacher with a valid subject assigned
+        teachers = CustomUser.objects.filter(
+            user_type='teacher', 
+            teacher_profile__subject__isnull=False
+        ).exclude(teacher_profile__subject='')
+    else:
+        # pending: mapping not yet defined for this exam type
+        teachers = CustomUser.objects.filter(user_type='teacher')
+    # Teachers without a subject (for the attach modal)
+    unassigned_teachers = CustomUser.objects.filter(
+        user_type='teacher'
+    ).filter(
+        Q(teacher_profile__subject__isnull=True) | Q(teacher_profile__subject='')
+    ).distinct()
+    
+    from users.models import SUBJECT_CHOICES
+        
+    context = {
+        'exam_type': exam_type,
+        'title': title,
+        'teachers': teachers.distinct(),
+        'unassigned_teachers': unassigned_teachers,
+        'SUBJECT_CHOICES': SUBJECT_CHOICES,
+    }
+    return render(request, 'boshqaruv/exam_teachers.html', context)
+
+
+@login_required
+@admin_required
+def attach_exam_teacher(request, exam_type):
+    """Assign a subject to an unassigned teacher to attach them"""
+    from users.models import CustomUser
+    
+    if request.method == 'POST':
+        user_id = request.POST.get('user_id')
+        subject = request.POST.get('subject')
+        if user_id and subject:
+            teacher = get_object_or_404(CustomUser, id=user_id, user_type='teacher')
+            profile = teacher.teacher_profile
+            profile.subject = subject
+            profile.save()
+            messages.success(request, f"{teacher.get_full_name() or teacher.username} uchun {subject} fani biriktirildi.")
+        else:
+            messages.error(request, "Ustoz yoki fan to'liq tanlanmagan.")
+            
+    return redirect('boshqaruv:exam_teachers', exam_type=exam_type)
 
 
 @login_required

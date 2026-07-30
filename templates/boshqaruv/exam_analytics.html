@@ -3,11 +3,16 @@
 {% block title %}{{ title }} Statistikasi - Boshqaruv Paneli{% endblock %}
 
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">📊 {{ title }} Statistikasi</h1>
-    <p class="text-slate-500">{{ title }} fani bo'yicha umumiy holat</p>
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">📊 {{ title }} Statistikasi</h1>
+        <p class="text-slate-500">{{ title }} fani bo'yicha umumiy holat</p>
+    </div>
+    <a href="{% url 'boshqaruv:exam_teachers' exam_type %}" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
+        <i class="fas fa-chalkboard-teacher"></i>
+        O'qituvchilar
+    </a>
 </div>
-
 <!-- Stat Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
     <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
@@ -37,42 +42,10 @@
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    <!-- Chart -->
-    <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">📈 O'sish dinamikasi</h3>
-        <div class="relative h-[300px] w-full">
-            <canvas id="growthChart"></canvas>
-        </div>
-    </div>
-    
-    <!-- Teachers List -->
-    <div class="lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">👨‍🏫 Biktirilgan Ustozlar</h3>
-        {% if teachers %}
-        <div class="space-y-4">
-            {% for teacher in teachers %}
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold">
-                        {{ teacher.first_name|first|default:teacher.username|first|upper }}
-                    </div>
-                    <div>
-                        <a href="{% url 'boshqaruv:user_detail' teacher.id %}" class="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 transition-colors">
-                            {{ teacher.get_full_name|default:teacher.username }}
-                        </a>
-                        <p class="text-xs text-slate-500">{{ teacher.email }}</p>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="py-8 text-center text-slate-500">
-            <i class="fas fa-users-slash text-4xl mb-3 text-slate-300 dark:text-slate-600"></i>
-            <p>Hozircha ustozlar biriktirilmagan.</p>
-        </div>
-        {% endif %}
+<div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">📈 O'sish dinamikasi</h3>
+    <div class="relative h-[300px] w-full">
+        <canvas id="growthChart"></canvas>
     </div>
 </div>
 {% endblock %}
