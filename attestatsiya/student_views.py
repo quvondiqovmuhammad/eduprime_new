@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 import json
 
-from core.models import TeacherSubjectPermission
+
 from .models import AttestatsiyaTest, AttestatsiyaQuestion, AttestatsiyaAnswer, AttestatsiyaTestAttempt, AttestatsiyaStudentAnswer, AttestatsiyaTestResult, AttestatsiyaLesson, create_attestatsiya_test_result
 
 
@@ -336,9 +336,7 @@ def test_result_view(request, attempt_id):
     is_owner = attempt.student == request.user
     is_author = attempt.test.author == request.user
     is_admin = request.user.user_type == 'admin' or request.user.is_superuser
-    has_permission = TeacherSubjectPermission.objects.filter(
-        teacher=request.user, app_label='attestatsiya'
-    ).exists()
+    has_permission = False
     
     if not (is_owner or is_author or is_admin or has_permission):
         messages.error(request, "Sizda bu natijani ko'rish huquqi yo'q.")

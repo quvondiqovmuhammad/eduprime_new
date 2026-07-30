@@ -17,9 +17,9 @@ urlpatterns = [
     path('2fa/confirm-password/', views.confirm_password_view, name='confirm_password'),
     
     # Profil
-    path('student/profile/', views.profile_view, name='profile'),
-    path('student/profile/change-password/', views.change_password_view, name='change_password'),
-    path('student/profile/delete/', views.delete_account_view, name='delete_account'),
+    path('profil/', views.profile_view, name='profile'),
+    path('profil/change-password/', views.change_password_view, name='change_password'),
+    path('profil/delete/', views.delete_account_view, name='delete_account'),
     
     # Dashboard Dispatcher va Rollar paneli
     path('dashboard/', views.dashboard_dispatcher, name='dashboard_dispatcher'),

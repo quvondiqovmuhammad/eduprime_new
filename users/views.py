@@ -6,14 +6,50 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib import messages
+from boshqaruv.utils import get_user_profile_data
 
 from .models import CustomUser
 
 def home_view(request):
-    # Tizimga kirganlar uchun ham, kirmaganlar uchun ham bosh sahifa ochiladi
+    # Fully authenticated staff users redirect to dashboard_dispatcher immediately
+    if request.user.is_authenticated:
+        if request.user.user_type != 'student' or request.user.is_superuser:
+            return redirect('users:dashboard_dispatcher')
+    else:
+        # Check for identity cookie for staff roles
+        from django.core.signing import loads, BadSignature, SignatureExpired
+        cookie_val = request.COOKIES.get('staff_identity_token')
+        if cookie_val:
+            try:
+                data = loads(cookie_val, max_age=30*86400)
+                user_id = data.get('user_id')
+                if user_id:
+                    import time
+                    request.session['pending_2fa_user_id'] = user_id
+                    request.session['pending_2fa_timestamp'] = time.time()
+                    return redirect('users:confirm_password')
+            except (BadSignature, SignatureExpired):
+                pass # Cookie invalid, fall through to normal homepage
+
+    # Anonymous users or students see the public homepage
     return render(request, 'home.html')
 
 def login_view(request):
+    if not request.user.is_authenticated:
+        from django.core.signing import loads, BadSignature, SignatureExpired
+        cookie_val = request.COOKIES.get('staff_identity_token')
+        if cookie_val:
+            try:
+                data = loads(cookie_val, max_age=30*86400)
+                user_id = data.get('user_id')
+                if user_id:
+                    import time
+                    request.session['pending_2fa_user_id'] = user_id
+                    request.session['pending_2fa_timestamp'] = time.time()
+                    return redirect('users:confirm_password')
+            except (BadSignature, SignatureExpired):
+                pass
+                
     if request.method == 'POST' and 'login' in request.POST:
         login_val = request.POST.get('login', '').strip()
         password = request.POST.get('password', '')
@@ -88,7 +124,14 @@ def profile_view(request):
             return redirect('users:profile')
 
     context = {'user': user}
-    return render(request, 'student/profile.html', context)
+    context.update(get_user_profile_data(user))
+    
+    if user.user_type != 'student' or user.is_superuser:
+        template_name = 'users/profile_panel.html'
+    else:
+        template_name = 'users/profile.html'
+        
+    return render(request, template_name, context)
 
 @login_required
 def change_password_view(request):
@@ -113,6 +156,10 @@ def change_password_view(request):
 
 @login_required
 def delete_account_view(request):
+    if request.user.user_type != 'student':
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied("Faqat o'quvchilar o'z hisoblarini o'chirishi mumkin.")
+        
     if request.method == 'POST':
         user = request.user
         user.is_active = False # Soft delete
@@ -319,8 +366,23 @@ def confirm_password_view(request):
             request.session.pop('pending_2fa_timestamp', None)
             
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            
+            # Make session expire on browser close for staff roles
+            if user.user_type != 'student' or user.is_superuser:
+                request.session.set_expiry(0)
+                
             request.session.save()
-            return redirect('users:dashboard_dispatcher')
+            
+            response = redirect('users:dashboard_dispatcher')
+            
+            # Set long-lived identity cookie for staff roles
+            if user.user_type != 'student' or user.is_superuser:
+                from django.core.signing import dumps
+                token = dumps({'user_id': user.id})
+                # Max age 30 days
+                response.set_cookie('staff_identity_token', token, max_age=30*86400, httponly=True, secure=request.is_secure())
+                
+            return response
         else:
             # Failure
             cache.set(cache_key, attempts + 1, timeout=300) # 5 minutes lockout window

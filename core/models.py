@@ -47,28 +47,3 @@ class BaseTestResult(models.Model):
 
     def __str__(self):
         return f"{self.percentage}%"
-
-
-class TeacherSubjectPermission(models.Model):
-    """O'qituvchi-fan ruxsati (admin tomonidan boshqariladi)"""
-    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='subject_permissions')
-    app_label = models.CharField(max_length=50, choices=[
-        ('dtm', 'DTM'),
-        ('ielts', 'IELTS'),
-        ('sat', 'SAT'),
-        ('milliy', 'Milliy sertifikat'),
-        ('attestatsiya', 'Attestatsiya'),
-    ])
-    subject = models.CharField(max_length=100, blank=True)  # ixtiyoriy: aniq fan
-    granted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='granted_permissions')
-    granted_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ('teacher', 'app_label', 'subject')
-        verbose_name = "O'qituvchi-fan ruxsati"
-        verbose_name_plural = "O'qituvchi-fan ruxsatlari"
-
-    def __str__(self):
-        if self.subject:
-            return f"{self.teacher.username} -> {self.app_label}/{self.subject}"
-        return f"{self.teacher.username} -> {self.app_label}"

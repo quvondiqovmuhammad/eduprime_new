@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
-{% block extra_head %}
+{% block body %}
+<div hx-boost="false">
 <style>
     /* Hide decorative backgrounds from base.html */
     body > div.fixed.inset-0.z-\[-2\],
@@ -164,10 +165,6 @@
         display: block;
     }
 </style>
-{% endblock %}
-
-{% block body %}
-<div hx-boost="false">
     <!-- Mobile Menu Toggle -->
     <button class="mobile-menu-toggle" onclick="toggleSidebar()">
         <i class="fas fa-bars text-slate-700 dark:text-slate-200"></i>
@@ -226,12 +223,6 @@
                 <span>Test Urinishlari</span>
             </a>
             
-            <a href="{% url 'boshqaruv:teacher_permissions' %}" 
-               class="nav-item {% if request.resolver_match.url_name == 'teacher_permissions' %}active{% endif %}">
-                <i class="fas fa-chalkboard-teacher"></i>
-                <span>Ustoz Ruxsatlari</span>
-            </a>
-            
             <a href="{% url 'boshqaruv:user_list' %}" 
                class="nav-item {% if request.resolver_match.url_name == 'user_list' and not request.GET.type %}active{% endif %}">
                 <i class="fas fa-users"></i>
@@ -250,16 +241,60 @@
                 <span>Ustozlar</span>
             </a>
             
+            {% if request.user.is_superuser %}
             <a href="{% url 'boshqaruv:user_list' %}?type=admin" 
                class="nav-item {% if request.GET.type == 'admin' %}active{% endif %} ml-4 text-sm py-2">
                 <i class="fas fa-user-shield"></i>
                 <span>Adminlar</span>
             </a>
+            {% endif %}
             
             <a href="{% url 'boshqaruv:user_list' %}?type=finance" 
                class="nav-item {% if request.GET.type == 'finance' %}active{% endif %} ml-4 text-sm py-2">
                 <i class="fas fa-hand-holding-usd"></i>
                 <span>Moliya</span>
+            </a>
+            {% endif %}
+            
+            {% if request.user.user_type == 'admin' or request.user.is_superuser %}
+            <div class="px-4 py-2 mt-4 mb-2">
+                <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Fanlar bo'yicha statistika</p>
+            </div>
+            
+            <a href="{% url 'boshqaruv:exam_analytics' 'ielts' %}" 
+               class="nav-item {% if request.resolver_match.url_name == 'exam_analytics' and exam_type == 'ielts' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>IELTS</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:exam_analytics' 'sat' %}" 
+               class="nav-item {% if request.resolver_match.url_name == 'exam_analytics' and exam_type == 'sat' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>SAT</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:exam_analytics' 'dtm' %}" 
+               class="nav-item {% if request.resolver_match.url_name == 'exam_analytics' and exam_type == 'dtm' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>DTM</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:exam_analytics' 'milliy' %}" 
+               class="nav-item {% if request.resolver_match.url_name == 'exam_analytics' and exam_type == 'milliy' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>Milliy sertifikat</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:exam_analytics' 'attestatsiya' %}" 
+               class="nav-item {% if request.resolver_match.url_name == 'exam_analytics' and exam_type == 'attestatsiya' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>Attestatsiya</span>
+            </a>
+            
+            <a href="{% url 'boshqaruv:exam_analytics' 'core' %}" 
+               class="nav-item {% if request.resolver_match.url_name == 'exam_analytics' and exam_type == 'core' %}active{% endif %} ml-4 text-sm py-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>Umumiy</span>
             </a>
             {% endif %}
             
@@ -274,16 +309,47 @@
                 <span>Adminlar</span>
             </a>
             {% endif %}
+            
         </nav>
     </aside>
 
     <!-- Main Content -->
     <main class="main-content relative">
-        <div class="absolute top-6 right-6 z-50">
+        <div class="absolute top-6 right-6 z-50 flex items-center gap-3">
             <!-- Theme Toggle Button -->
             <button id="theme-toggle" type="button" class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-lg">
                 <span id="theme-icon" class="text-lg">🌙</span>
             </button>
+            
+            {% if request.user.is_authenticated %}
+                <div class="relative inline-block text-left group z-50">
+                    <!-- Profil Avatari (Tugma) -->
+                    <button type="button" class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-300 dark:border-slate-600 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer focus:outline-none overflow-hidden">
+                        {% if request.user.avatar %}
+                            <img src="{{ request.user.avatar.url }}" alt="Profile" class="w-full h-full object-cover rounded-full">
+                        {% else %}
+                            <span class="font-bold text-sm uppercase">{{ request.user.first_name|first|default:request.user.username|first }}</span>
+                        {% endif %}
+                    </button>
+
+                    <!-- Dropdown menyu (Sichqoncha borganda/bosganda chiqadi) -->
+                    <div class="absolute right-0 mt-2 w-48 rounded-2xl shadow-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top-right scale-95 group-hover:scale-100 overflow-hidden z-50">
+                        <div class="py-1">
+                            <!-- Profilga o'tish -->
+                            <a href="{% url 'users:profile' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                                <i class="fas fa-user-circle w-5 text-center text-slate-400"></i>
+                                Mening Profilim
+                            </a>
+                            
+                            <!-- Chiqish -->
+                            <a href="{% url 'users:logout' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-t border-slate-100 dark:border-slate-700">
+                                <i class="fas fa-sign-out-alt w-5 text-center text-red-500"></i>
+                                Chiqish
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
         </div>
 
         <!-- Flash messages — consumed here on every admin page so they never accumulate -->
@@ -318,6 +384,19 @@
             sidebar.classList.toggle('open');
             overlay.classList.toggle('open');
         }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                var messages = document.querySelectorAll('.admin-flash');
+                messages.forEach(function(msg) {
+                    msg.style.transition = 'opacity 0.5s ease-out';
+                    msg.style.opacity = '0';
+                    setTimeout(function() {
+                        msg.remove();
+                    }, 500);
+                });
+            }, 5000);
+        });
     </script>
 </div><!-- end hx-boost=false wrapper -->
 {% endblock body %}

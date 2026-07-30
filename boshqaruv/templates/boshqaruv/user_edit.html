@@ -2,6 +2,32 @@
 
 {% block title %}Foydalanuvchini Tahrirlash - Boshqaruv Paneli{% endblock %}
 
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const teacherRadio = document.querySelector('input[name="user_type"][value="teacher"]');
+        const roleRadios = document.querySelectorAll('input[name="user_type"]');
+        const permissionsSection = document.getElementById('teacher-permissions-section');
+        
+        function togglePermissions() {
+            if (teacherRadio && teacherRadio.checked) {
+                permissionsSection.classList.remove('hidden');
+            } else {
+                permissionsSection.classList.add('hidden');
+            }
+        }
+        
+        // Initial check on load
+        togglePermissions();
+        
+        // Listen to all role radio changes
+        roleRadios.forEach(radio => {
+            radio.addEventListener('change', togglePermissions);
+        });
+    });
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="max-w-4xl mx-auto">
     <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">✏️ Foydalanuvchini Tahrirlash</h1>
@@ -147,35 +173,18 @@
             </div>
             {% endif %}
             
-            <!-- Admin Profile Settings -->
-            {% if target_user.user_type == 'admin' or is_superuser %}
-            <div class="mb-8">
-                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">⚙️ Admin Sozlamalari</h2>
-                <div class="bg-white/50 dark:bg-black/30 rounded-2xl p-6 border border-white/30 dark:border-white/10">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Bo'lim</label>
-                            <input type="text" 
-                                   name="department" 
-                                   value="{{ target_user.admin_profile.department|default:'' }}"
-                                   placeholder="Masalan: Ta'lim, Moliya..."
-                                   class="w-full bg-white/60 dark:bg-black/40 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-900 dark:text-white px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-                        </div>
-                        
-                        <!-- Foydalanuvchilarni boshqara oladi checkbox removed -->
-                    </div>
-                </div>
-            </div>
-            {% endif %}
+
             
-            <!-- Teacher role helper note -->
-            <div class="mb-6 flex items-start gap-3 p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl">
-                <i class="fas fa-info-circle text-amber-500 mt-0.5 flex-shrink-0"></i>
-                <p class="text-xs text-amber-600 dark:text-amber-400 leading-relaxed">
-                    <strong>Eslatma:</strong> Foydalanuvchini <em>Ustoz</em> roliga o'tkazganingizdan so'ng,
-                    fan/imtihon bo'yicha ruxsatlar alohida <a href="{% url 'boshqaruv:teacher_permissions' %}" class="underline font-semibold hover:opacity-80">Ustoz Ruxsatlari</a> sahifasida beriladi.
-                    Bu forma faqat rolning o'zini o'rnatadi.
-                </p>
+            <!-- Dynamic Teacher Subject Section -->
+            <div id="teacher-permissions-section" class="mb-8 p-6 rounded-2xl bg-white/40 dark:bg-black/50 border-2 border-white/50 dark:border-white/10 hidden">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">📚 Ustoz Fani</h3>
+                <p class="text-sm text-slate-500 mb-4">Ushbu ustoz qaysi fandan dars berishini belgilang.</p>
+                <select name="teacher_subject" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 text-slate-800 dark:text-slate-200 focus:ring-indigo-500">
+                    <option value="" disabled {% if not current_subject %}selected{% endif %}>-- Fanni tanlang --</option>
+                    {% for subj_val, subj_name in subject_choices %}
+                    <option value="{{ subj_val }}" {% if subj_val == current_subject %}selected{% endif %}>{{ subj_name }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <!-- Actions -->

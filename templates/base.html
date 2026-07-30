@@ -594,6 +594,18 @@
                 }
             });
         });
+
+        // Auto-dismiss notifications after 5 seconds
+        setTimeout(function() {
+            var messages = document.querySelectorAll('.auto-dismiss-message');
+            messages.forEach(function(msg) {
+                msg.style.transition = 'opacity 0.5s ease-out';
+                msg.style.opacity = '0';
+                setTimeout(function() {
+                    msg.remove();
+                }, 500); // Wait for transition
+            });
+        }, 5000);
     });
 </script>
 {% endblock scripts %}

@@ -28,6 +28,10 @@ class AttestatsiyaTestCase(TestCase):
             password='testpass123',
             user_type='teacher'
         )
+        from users.models import TeacherProfile
+        profile, _ = TeacherProfile.objects.get_or_create(user=self.teacher)
+        profile.subject = 'Matematika'
+        profile.save()
         
         # Attestatsiya test yaratish
         self.test = AttestatsiyaTest.objects.create(
@@ -297,6 +301,10 @@ class AttestatsiyaStudentFlowTestCase(TestCase):
             password='testpass123',
             user_type='teacher'
         )
+        from users.models import TeacherProfile
+        profile, _ = TeacherProfile.objects.get_or_create(user=self.teacher)
+        profile.subject = 'Matematika'
+        profile.save()
         
         # Bepul attestatsiya test yaratish
         self.free_test = AttestatsiyaTest.objects.create(
@@ -417,6 +425,12 @@ class AttestatsiyaStudentFlowTestCase(TestCase):
         """Yangi test urinishini yaratish"""
         self.client.login(username='test_student', password='testpass123')
         
+        # AttestatsiyaTestAttempt is now created in test_purchase_view, so we simulate that
+        AttestatsiyaTestAttempt.objects.create(
+            student=self.student,
+            test=self.free_test,
+            is_submitted=False
+        )
         response = self.client.get(reverse('attestatsiya:student:take_test', args=[self.free_test.id]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Bepul Attestatsiya')

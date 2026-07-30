@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from users.models import AdminProfile, Wallet, Transaction
 from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt
-from core.models import TeacherSubjectPermission
+
 import json
 
 User = get_user_model()
@@ -174,6 +174,29 @@ class UserManagementTests(TestCase):
         self.target_user.refresh_from_db()
         self.assertEqual(self.target_user.user_type, 'student')
 
+    def test_admin_cannot_access_admin_list(self):
+        """Oddiy admin ?type=admin ga kira olmasligi kerak"""
+        self.client.login(username='admin_user', password='testpass123')
+        response = self.client.get(reverse('boshqaruv:user_list') + '?type=admin')
+        self.assertEqual(response.status_code, 302)
+        messages = list(response.wsgi_request._messages)
+        self.assertTrue(
+            any('ko\'rish huquqingiz yo\'q' in str(m) for m in messages)
+        )
+
+    def test_admin_general_list_excludes_admins(self):
+        """Oddiy adminning umumiy ro'yxatida adminlar va superadminlar ko'rinmasligi kerak"""
+        self.client.login(username='admin_user', password='testpass123')
+        response = self.client.get(reverse('boshqaruv:user_list'))
+        self.assertEqual(response.status_code, 200)
+        
+        users_in_context = response.context['page_obj'].object_list
+        # Should contain target_user (student)
+        self.assertIn(self.target_user, users_in_context)
+        # Should NOT contain admin_user or superadmin
+        self.assertNotIn(self.admin_user, users_in_context)
+        self.assertNotIn(self.superadmin, users_in_context)
+
 
 class TeacherPermissionsTests(TestCase):
     """Test ustoz ruxsatlari"""
@@ -199,56 +222,96 @@ class TeacherPermissionsTests(TestCase):
         
         self.teacher = User.objects.create_user(
             email='teacher@example.com', username='teacher',
-            password='testpass123',
             user_type='teacher'
         )
     
     def test_admin_can_view_teacher_permissions(self):
-        """Admin ustoz ruxsatlarini ko'ra olishi kerak"""
+        """Eski ruxsatlar sahifasi endi redirect qilishi kerak"""
         self.client.login(username='admin', password='testpass123')
         response = self.client.get(reverse('boshqaruv:teacher_permissions'))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Ruxsat Berish')
-    
-    def test_admin_can_grant_permission(self):
-        """Admin ustozga ruxsat bera olishi kerak"""
-        self.client.login(username='admin', password='testpass123')
-        response = self.client.post(
-            reverse('boshqaruv:grant_permission'),
-            {
-                'teacher_id': self.teacher.id,
-                'app_label': 'attestatsiya',
-                'subject_name': 'General'
-            }
-        )
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(
-            TeacherSubjectPermission.objects.filter(
-                teacher=self.teacher,
-                app_label='attestatsiya'
-            ).exists()
-        )
-    
-    def test_admin_can_revoke_permission(self):
-        """Admin ustoz ruxsatini bekor qila olishi kerak"""
-        permission = TeacherSubjectPermission.objects.create(
-            teacher=self.teacher,
-            app_label='attestatsiya',
-            subject='General'
+        self.assertRedirects(response, reverse('boshqaruv:user_list'))
+        
+    def test_merged_teacher_permissions_in_user_edit(self):
+        """User edit formasi orqali Ustoz roli va fanini birdaniga saqlash testi"""
+        self.client.login(username='superadmin', password='testpass123')
+        
+        # Oddiy foydalanuvchini Ustoz qilish va IELTS + DTM ni belgilash
+        from users.models import CustomUser
+        student = CustomUser.objects.create_user(
+            username='test_student',
+            password='password',
+            first_name='Test',
+            last_name='Student',
+            email='test_student@example.com',
+            user_type='student'
         )
         
-        self.client.login(username='admin', password='testpass123')
-        response = self.client.post(
-            reverse('boshqaruv:revoke_permission', kwargs={'permission_id': permission.id})
-        )
+        post_data = {
+            'first_name': 'Test',
+            'last_name': 'Teacher',
+            'email': 'test@example.com',
+            'phone_number': '+998901234567',
+            'user_type': 'teacher',
+            'is_active': 'on',
+            'teacher_subject': 'Matematika'
+        }
+        
+        response = self.client.post(reverse('boshqaruv:user_edit', args=[student.id]), post_data)
         self.assertEqual(response.status_code, 302)
-        self.assertFalse(
-            TeacherSubjectPermission.objects.filter(id=permission.id).exists()
-        )
+        
+        student.refresh_from_db()
+        self.assertEqual(student.user_type, 'teacher')
+        
+        self.assertTrue(hasattr(student, 'teacher_profile'))
+        self.assertEqual(student.teacher_profile.subject, 'Matematika')
+        
+        # GET request orqali oldingi tanlovlar pre-check qilinganini tekshirish
+        response = self.client.get(reverse('boshqaruv:user_edit', args=[student.id]))
+        self.assertEqual(response.context['current_subject'], 'Matematika')
+
+    def test_exam_analytics_access(self):
+        """Phase B: Exam analytics faqat admin va superadminlarga ruxsat etilgan bo'lishi kerak"""
+        # Teacher access denid
+        self.client.login(username='teacher', password='testpass123')
+        response = self.client.get(reverse('boshqaruv:exam_analytics', args=['ielts']))
+        self.assertEqual(response.status_code, 302) # Redirect to login/dashboard due to admin_required
+        
+        # Student access denid
+        from users.models import CustomUser
+        student = CustomUser.objects.create_user(username='stu1', email='stu1@example.com', password='p', user_type='student')
+        self.client.login(username='stu1', password='p')
+        response = self.client.get(reverse('boshqaruv:exam_analytics', args=['ielts']))
+        self.assertEqual(response.status_code, 302)
+        
+        # Admin access ok
+        self.client.login(username='admin', password='testpass123')
+        response = self.client.get(reverse('boshqaruv:exam_analytics', args=['ielts']))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'boshqaruv/exam_analytics.html')
+        self.assertContains(response, 'IELTS Statistikasi')
+        
+        response = self.client.get(reverse('boshqaruv:exam_analytics', args=['dtm']))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'DTM Statistikasi')
+        
+        # 404 for invalid app
+        response = self.client.get(reverse('boshqaruv:exam_analytics', args=['invalid_app']))
+        self.assertEqual(response.status_code, 404)
+
+    def test_exam_chart_data(self):
+        """Phase B: Chart data endpoint JSON qaytarishi kerak"""
+        self.client.login(username='admin', password='testpass123')
+        response = self.client.get(reverse('boshqaruv:exam_chart_data', args=['attestatsiya']))
+        self.assertEqual(response.status_code, 200)
+        
+        import json
+        data = json.loads(response.content)
+        self.assertIn('labels', data)
+        self.assertIn('counts', data)
 
 
 class FinanceTests(TestCase):
-    """Test moliya monitoring"""
     
     def setUp(self):
         self.client = Client()

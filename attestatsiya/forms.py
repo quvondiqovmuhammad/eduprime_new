@@ -27,10 +27,11 @@ class AttestatsiyaTestForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         if self.teacher and hasattr(self.teacher, 'teacher_profile'):
-            # Load subjects from JSONField
-            subjects = self.teacher.teacher_profile.subject_names
-            if subjects:
-                self.fields['subject_name'].choices = [(s, s) for s in subjects]
+            # Load single subject from TeacherProfile
+            subject = self.teacher.teacher_profile.subject
+            if subject:
+                self.fields['subject_name'].choices = [(subject, subject)]
+                self.fields['subject_name'].initial = subject
             else:
                 self.fields['subject_name'].choices = [('', 'Fan kiritilmagan (Adminga murojaat qiling)')]
         else:

@@ -2,6 +2,7 @@ import random
 from django.db import models
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
@@ -12,6 +13,18 @@ TEST_CATEGORIES = (
     ('milliy', 'Milliy Sertifikat'),
     ('attestatsiya', 'Attestatsiya'),
     ('umumiy', 'Umumiy Rivojlanish')
+)
+
+SUBJECT_CHOICES = (
+    ('Matematika', 'Matematika'),
+    ('Fizika', 'Fizika'),
+    ('Ona tili va adabiyot', 'Ona tili va adabiyot'),
+    ('Ingliz tili', 'Ingliz tili'),
+    ('Tarix', 'Tarix'),
+    ('Kimyo', 'Kimyo'),
+    ('Biologiya', 'Biologiya'),
+    ('Geografiya', 'Geografiya'),
+    ('Rus tili', 'Rus tili'),
 )
 
 LANGUAGE_CHOICES = (
@@ -120,7 +133,7 @@ class StudentProfile(models.Model):
 class TeacherProfile(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='teacher_profile')
     allowed_categories = models.JSONField(default=list, blank=True, verbose_name="Ruxsat etilgan yo'nalishlar")
-    subject_names = models.JSONField(default=list, blank=True, verbose_name="Fanlar")
+    subject = models.CharField(max_length=100, choices=SUBJECT_CHOICES, blank=True, null=True, verbose_name="Fan")
     bio = models.TextField(blank=True, null=True, verbose_name="Ustoz haqida (Bio)")
     rating = models.FloatField(default=0.0, verbose_name="Reyting")
     is_verified = models.BooleanField(default=False, verbose_name="Tasdiqlangan ustoz")
@@ -152,7 +165,7 @@ class FinanceProfile(models.Model):
 # ==========================================
 class AdminProfile(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='admin_profile')
-    department = models.CharField(max_length=100, blank=True, null=True, verbose_name="Mas'ul bo'lim")
+    # Bo'sh profile (hozircha qo'shimcha maydonlar yo'q)
 
     def clean(self):
         if self.user.user_type != 'admin':

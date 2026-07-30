@@ -10,8 +10,9 @@ from datetime import datetime, timedelta
 
 from .decorators import admin_required, superuser_required, finance_access_required
 from users.models import CustomUser, Wallet, Transaction, AdminProfile, TeacherProfile
-from core.models import TeacherSubjectPermission
+
 from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt, AttestatsiyaTestResult
+from .utils import get_user_profile_data
 
 # Import test models with error handling
 try:
@@ -137,7 +138,14 @@ def user_list(request):
     search_query = request.GET.get('q', '')
     user_type_filter = request.GET.get('type', '')
     
+    if user_type_filter == 'admin' and not request.user.is_superuser:
+        messages.error(request, "Adminlarni ko'rish huquqingiz yo'q.")
+        return redirect('boshqaruv:dashboard')
+    
     users = CustomUser.objects.all().select_related('admin_profile', 'teacher_profile', 'student_profile')
+    
+    if not request.user.is_superuser:
+        users = users.exclude(user_type='admin').exclude(is_superuser=True)
     
     if search_query:
         users = users.filter(
@@ -235,15 +243,34 @@ def user_edit(request, user_id):
         # Admin profilini yangilash
         if target_user.user_type == 'admin':
             admin_profile, created = AdminProfile.objects.get_or_create(user=target_user)
-            admin_profile.department = request.POST.get('department', admin_profile.department)
             admin_profile.save()
 
+        # Teacher single subject handling
+        if target_user.user_type == 'teacher':
+            selected_subject = request.POST.get('teacher_subject')
+            if not selected_subject:
+                messages.error(request, "Ustoz uchun fan tanlanishi shart!")
+                return redirect('boshqaruv:user_edit', user_id=target_user.id)
+                
+            from users.models import TeacherProfile
+            teacher_profile, created = TeacherProfile.objects.get_or_create(user=target_user)
+            teacher_profile.subject = selected_subject
+            teacher_profile.save()
+            
         messages.success(request, f"{target_user.username} foydalanuvchisi muvaffaqiyatli yangilandi.")
         return redirect('boshqaruv:user_detail', user_id=target_user.id)
+    
+    current_subject = None
+    if target_user.user_type == 'teacher' and hasattr(target_user, 'teacher_profile'):
+        current_subject = target_user.teacher_profile.subject
+        
+    from users.models import SUBJECT_CHOICES
     
     context = {
         'target_user': target_user,
         'is_superuser': request.user.is_superuser,
+        'subject_choices': SUBJECT_CHOICES,
+        'current_subject': current_subject,
     }
     
     return render(request, 'boshqaruv/user_edit.html', context)
@@ -326,100 +353,22 @@ def user_delete(request, user_id):
 @login_required
 @admin_required
 def teacher_permissions(request):
-    """Ustozlar uchun fan ruxsatlari - barcha adminlar uchun"""
-    # Qidiruv
-    search_query = request.GET.get('q', '')
-    
-    permissions = TeacherSubjectPermission.objects.select_related(
-        'teacher', 'granted_by'
-    ).all()
-    
-    if search_query:
-        permissions = permissions.filter(
-            Q(teacher__username__icontains=search_query) |
-            Q(teacher__first_name__icontains=search_query) |
-            Q(teacher__last_name__icontains=search_query) |
-            Q(subject__icontains=search_query)
-        )
-    
-    permissions = permissions.order_by('-granted_at')
-    
-    # Pagination
-    from django.core.paginator import Paginator
-    paginator = Paginator(permissions, 20)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    
-    # Ruxsat berish uchun o'qituvchilar va fanlar ro'yxati
-    teachers = CustomUser.objects.filter(user_type='teacher').order_by('username')
-    
-    # Mavjud app_label lar
-    app_labels = [
-        ('attestatsiya', 'Attestatsiya'),
-        ('dtm', 'DTM'),
-        ('ielts', 'IELTS'),
-        ('sat', 'SAT'),
-        ('milliy', 'Milliy'),
-        ('core', 'Umumiy'),
-    ]
-    
-    context = {
-        'page_obj': page_obj,
-        'search_query': search_query,
-        'teachers': teachers,
-        'app_labels': app_labels,
-    }
-    
-    return render(request, 'boshqaruv/teacher_permissions.html', context)
+    """Eskirgan sahifa - foydalanuvchilar ro'yxatiga yo'naltiriladi"""
+    return redirect('boshqaruv:user_list')
 
 
 @login_required
 @admin_required
 def grant_permission(request):
-    """Ustozga ruxsat berish - barcha adminlar uchun"""
-    if request.method != 'POST':
-        return redirect('boshqaruv:teacher_permissions')
-    
-    teacher_id = request.POST.get('teacher_id')
-    app_label = request.POST.get('app_label')
-    subject_name = request.POST.get('subject_name', '')
-    
-    if not teacher_id or not app_label:
-        messages.error(request, "Barcha maydonlarni to'ldiring.")
-        return redirect('boshqaruv:teacher_permissions')
-    
-    teacher = get_object_or_404(CustomUser, id=teacher_id, user_type='teacher')
-    
-    # Ruxsat yaratish yoki yangilash
-    permission, created = TeacherSubjectPermission.objects.update_or_create(
-        teacher=teacher,
-        app_label=app_label,
-        defaults={
-            'subject': subject_name,
-        }
-    )
-    
-    if created:
-        messages.success(request, f"{teacher.username} ustozga {app_label} uchun ruxsat berildi.")
-    else:
-        messages.success(request, f"{teacher.username} ustozning {app_label} ruxsatlari yangilandi.")
-    
-    return redirect('boshqaruv:teacher_permissions')
+    """Eskirgan endpoint"""
+    return redirect('boshqaruv:user_list')
 
 
 @login_required
 @admin_required
 def revoke_permission(request, permission_id):
-    """Ustoz ruxsatini bekor qilish - barcha adminlar uchun"""
-    permission = get_object_or_404(TeacherSubjectPermission, id=permission_id)
-    
-    if request.method == 'POST':
-        teacher_name = permission.teacher.username
-        app_name = permission.subject if permission.subject else permission.app_label
-        permission.delete()
-        messages.success(request, f"{teacher_name} ustozning {app_name} ruxsati bekor qilindi.")
-    
-    return redirect('boshqaruv:teacher_permissions')
+    """Eskirgan endpoint"""
+    return redirect('boshqaruv:user_list')
 
 
 @login_required
@@ -752,84 +701,87 @@ def user_detail(request, user_id):
         'target_user': target_user,
     }
     
-    # Umumiy hamyon ma'lumotlari (barcha rollar uchun, agar mavjud bo'lsa)
-    wallet = getattr(target_user, 'wallet', None)
-    context['wallet'] = wallet
-    
-    if target_user.user_type == 'student':
-        # Tranzaksiyalar
-        transactions = []
-        if wallet:
-            transactions = Transaction.objects.filter(wallet=wallet).order_by('-created_at')
-        context['transactions'] = transactions
-        
-        # Test urinishlari
-        attempts = []
-        if AttestatsiyaTestAttempt:
-            for a in AttestatsiyaTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'Attestatsiya', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': a.is_passed})
-        if DTMTestAttempt:
-            for a in DTMTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'DTM', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': a.is_passed})
-        if IELTSTestAttempt:
-            for a in IELTSTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'IELTS', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-        if SATTestAttempt:
-            for a in SATTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'SAT', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-        if MilliyTestAttempt:
-            for a in MilliyTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'Milliy', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-        if UmumiyTestAttempt:
-            for a in UmumiyTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'Umumiy', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-        if FullTestAttempt:
-            for a in FullTestAttempt.objects.filter(student=target_user).select_related('test'):
-                attempts.append({'app': 'Full Test', 'title': a.test.title, 'score': a.score, 'date': a.completed_at or a.started_at, 'passed': getattr(a, 'is_passed', None)})
-                
-        # Saralash (eng oxirgisi birinchi)
-        attempts.sort(key=lambda x: x['date'] if x['date'] else timezone.now(), reverse=True)
-        context['attempts'] = attempts
-        
-    elif target_user.user_type == 'teacher':
-        # Tranzaksiyalar (payouts)
-        transactions = []
-        if wallet:
-            transactions = Transaction.objects.filter(wallet=wallet).order_by('-created_at')
-        context['transactions'] = transactions
-        
-        # Yaratilgan testlar
-        tests_created = []
-        if AttestatsiyaTest:
-            for t in AttestatsiyaTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'Attestatsiya', 'title': t.title, 'status': t.status, 'price': t.price})
-        if DTMTest:
-            for t in DTMTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'DTM', 'title': t.title, 'status': t.status, 'price': t.price})
-        if IELTSTest:
-            for t in IELTSTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'IELTS', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-        if SATTest:
-            for t in SATTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'SAT', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-        if MilliyTest:
-            for t in MilliyTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'Milliy', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-        if UmumiyTest:
-            for t in UmumiyTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'Umumiy', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-        if FullTest:
-            for t in FullTest.objects.filter(author=target_user):
-                tests_created.append({'app': 'Full Test', 'title': t.title, 'status': t.status, 'price': getattr(t, 'price', 0)})
-                
-        context['tests_created'] = tests_created
-        
-        # Ustoz ruxsatlari
-        permissions = TeacherSubjectPermission.objects.filter(teacher=target_user)
-        context['permissions'] = permissions
-        
-    elif target_user.user_type in ['admin', 'finance']:
-        # Moliya/Admin xodimlar uchun, barcha tranzaksiyalar yig'indisi
-        context['finance_transactions'] = Transaction.objects.filter(sender=target_user).order_by('-created_at')
+    context.update(get_user_profile_data(target_user))
+
         
     return render(request, 'boshqaruv/user_detail.html', context)
+
+
+@login_required
+@admin_required
+def exam_analytics(request, exam_type):
+    """Specific exam analytics page"""
+    from django.http import Http404
+    
+    APP_LABELS = {
+        'attestatsiya': 'Attestatsiya',
+        'dtm': 'DTM',
+        'ielts': 'IELTS',
+        'sat': 'SAT',
+        'milliy': 'Milliy',
+        'core': 'Umumiy',
+    }
+    
+    if exam_type not in APP_LABELS:
+        raise Http404("Bunday fan mavjud emas")
+        
+    title = APP_LABELS[exam_type]
+    
+    # 1. Teachers for this exam (since exam types are distinct from subjects, we show all teachers or leave empty)
+    # Actually, let's just get teachers who might be relevant, or all teachers for now.
+    teachers = CustomUser.objects.filter(user_type='teacher').distinct()
+    
+    # 2 & 3. Stats and Attempts
+    test_count = 0
+    attempts_count = 0
+    
+    try:
+        if exam_type == 'attestatsiya':
+            from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt
+            test_count = AttestatsiyaTest.objects.count()
+            attempts_count = AttestatsiyaTestAttempt.objects.filter(is_submitted=True).count()
+        elif exam_type == 'dtm':
+            from dtm.models import DTMExam
+            test_count = DTMExam.objects.count()
+        elif exam_type == 'ielts':
+            from ielts.models import IELTSExam
+            test_count = IELTSExam.objects.count()
+    except Exception as e:
+        # Ignore import/model errors for apps that don't have models yet
+        pass
+        
+    context = {
+        'exam_type': exam_type,
+        'title': title,
+        'teachers': teachers,
+        'test_count': test_count,
+        'attempts_count': attempts_count,
+    }
+    return render(request, 'boshqaruv/exam_analytics.html', context)
+
+
+@login_required
+@admin_required
+def exam_chart_data(request, exam_type):
+    from django.http import JsonResponse
+    from django.db.models import Count
+    from django.db.models.functions import TruncDate
+    
+    data = {'labels': [], 'counts': []}
+    
+    try:
+        if exam_type == 'attestatsiya':
+            from attestatsiya.models import AttestatsiyaTestAttempt
+            
+            attempts = AttestatsiyaTestAttempt.objects.filter(is_submitted=True).annotate(
+                date=TruncDate('started_at')
+            ).values('date').annotate(count=Count('id')).order_by('date')
+            
+            for item in attempts:
+                if item['date']:
+                    data['labels'].append(item['date'].strftime('%Y-%m-%d'))
+                    data['counts'].append(item['count'])
+    except Exception:
+        pass
+                
+    return JsonResponse(data)

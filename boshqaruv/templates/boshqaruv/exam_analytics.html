@@ -1,0 +1,173 @@
+{% extends 'boshqaruv/base_panel.html' %}
+
+{% block title %}{{ title }} Statistikasi - Boshqaruv Paneli{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">📊 {{ title }} Statistikasi</h1>
+    <p class="text-slate-500">{{ title }} fani bo'yicha umumiy holat</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-slate-500 font-medium">Jami Testlar</h3>
+            <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <i class="fas fa-file-alt"></i>
+            </div>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ test_count }}</p>
+            <p class="text-sm text-slate-400 mt-1">Yaratilgan testlar soni</p>
+        </div>
+    </div>
+    
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-slate-500 font-medium">Nechta talaba yechgan</h3>
+            <div class="w-10 h-10 rounded-full bg-green-50 dark:bg-green-500/10 flex items-center justify-center text-green-600 dark:text-green-400">
+                <i class="fas fa-user-check"></i>
+            </div>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ attempts_count }}</p>
+            <p class="text-sm text-slate-400 mt-1">Jami yakunlangan urinishlar</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Chart -->
+    <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">📈 O'sish dinamikasi</h3>
+        <div class="relative h-[300px] w-full">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Teachers List -->
+    <div class="lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">👨‍🏫 Biktirilgan Ustozlar</h3>
+        {% if teachers %}
+        <div class="space-y-4">
+            {% for teacher in teachers %}
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold">
+                        {{ teacher.first_name|first|default:teacher.username|first|upper }}
+                    </div>
+                    <div>
+                        <a href="{% url 'boshqaruv:user_detail' teacher.id %}" class="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 transition-colors">
+                            {{ teacher.get_full_name|default:teacher.username }}
+                        </a>
+                        <p class="text-xs text-slate-500">{{ teacher.email }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="py-8 text-center text-slate-500">
+            <i class="fas fa-users-slash text-4xl mb-3 text-slate-300 dark:text-slate-600"></i>
+            <p>Hozircha ustozlar biriktirilmagan.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch("{% url 'boshqaruv:exam_chart_data' exam_type %}")
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('growthChart').getContext('2d');
+                
+                // Tailwind colors mapping
+                const primaryColor = document.documentElement.classList.contains('dark') ? '#818cf8' : '#4f46e5';
+                const gridColor = document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+                const textColor = document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b';
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels.length > 0 ? data.labels : ['Ma\'lumot yo\'q'],
+                        datasets: [{
+                            label: 'Test Urinishlari',
+                            data: data.counts.length > 0 ? data.counts : [0],
+                            borderColor: primaryColor,
+                            backgroundColor: primaryColor + '20',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: primaryColor,
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: primaryColor,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: document.documentElement.classList.contains('dark') ? '#1e293b' : '#fff',
+                                titleColor: document.documentElement.classList.contains('dark') ? '#fff' : '#0f172a',
+                                bodyColor: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#475569',
+                                borderColor: document.documentElement.classList.contains('dark') ? '#334155' : '#e2e8f0',
+                                borderWidth: 1,
+                                padding: 12,
+                                displayColors: false,
+                                callbacks: {
+                                    title: function(context) {
+                                        return context[0].label;
+                                    },
+                                    label: function(context) {
+                                        return context.raw + ' ta urinish';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: gridColor,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: textColor,
+                                    precision: 0
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: textColor
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index',
+                        },
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching chart data:', error);
+            });
+    });
+</script>
+{% endblock %}

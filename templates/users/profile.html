@@ -156,6 +156,7 @@
     {% endif %}
 
     <!-- 4. XAVF ZONASI -->
+    {% if request.user.user_type == 'student' %}
     <form id="deleteAccountForm" method="POST" action="{% url 'users:delete_account' %}">
         {% csrf_token %}
         <div class="bg-red-50/80 dark:bg-black/60 backdrop-blur-2xl rounded-2xl shadow-lg border border-red-200 dark:border-red-900/50 overflow-hidden">
@@ -174,6 +175,187 @@
             </div>
         </div>
     </form>
+    {% endif %}
+
+    <!-- 5. ROLE SPECIFIC DATA -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+        <!-- Left Column: Balance & Summary -->
+        <div class="lg:col-span-1 space-y-6">
+            {% if request.user.user_type not in 'admin,superadmin' %}
+            <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-wallet text-indigo-500"></i> Hamyon
+                    </h3>
+                </div>
+                <div class="p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl flex flex-col items-center text-center">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Joriy balans</p>
+                    <p class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+                        {{ wallet.balance|default:0|floatformat:0 }} <span class="text-lg font-medium">UZS</span>
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if user.user_type == 'teacher' %}
+            <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden flex flex-col">
+                <div class="p-5 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-shield-alt text-green-500"></i> Fan Ruxsatlari
+                    </h3>
+                </div>
+                <div class="p-5 flex-1">
+                    {% if permissions %}
+                        <div class="space-y-3">
+                            {% for perm in permissions %}
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50/50 dark:bg-black/40">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center text-green-500">
+                                            <i class="fas fa-book text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ perm.subject.name|default:"Umumiy Fan" }}</p>
+                                            <p class="text-xs text-gray-500">{{ perm.exam_type|upper }}</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-green-500 text-xs font-semibold bg-green-500/10 px-2 py-1 rounded-md">Faol</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center text-gray-500 text-sm">Ruxsatlar yo'q</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Column: History -->
+        <div class="lg:col-span-2 space-y-6">
+            {% if user.user_type == 'student' %}
+            <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-history text-indigo-500"></i> Test Urinishlari
+                    </h3>
+                </div>
+                <div class="p-0 overflow-x-auto">
+                    {% if attempts %}
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50/50 dark:bg-black/40 text-gray-500 text-xs">
+                                <tr>
+                                    <th class="px-6 py-4">Test</th>
+                                    <th class="px-6 py-4">Turi</th>
+                                    <th class="px-6 py-4">Natija</th>
+                                    <th class="px-6 py-4 text-right">Sana</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-white/10 text-sm">
+                                {% for attempt in attempts %}
+                                    <tr>
+                                        <td class="px-6 py-4 text-gray-900 dark:text-white">{{ attempt.title }}</td>
+                                        <td class="px-6 py-4"><span class="text-indigo-500">{{ attempt.app }}</span></td>
+                                        <td class="px-6 py-4">
+                                            {% if attempt.passed is not None %}
+                                                <span class="{% if attempt.passed %}text-green-500{% else %}text-red-500{% endif %} font-bold">{{ attempt.score|default:0 }}%</span>
+                                            {% else %}
+                                                <span class="font-bold">{{ attempt.score|default:0 }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-6 py-4 text-right text-gray-500">{{ attempt.date|date:"d.m.Y H:i" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-6 text-center text-gray-500 text-sm">Urinishlar topilmadi</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% elif user.user_type == 'teacher' %}
+            <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-file-alt text-indigo-500"></i> Yaratilgan Testlar
+                    </h3>
+                </div>
+                <div class="p-0 overflow-x-auto">
+                    {% if tests_created %}
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50/50 dark:bg-black/40 text-gray-500 text-xs">
+                                <tr>
+                                    <th class="px-6 py-4">Test</th>
+                                    <th class="px-6 py-4">Turi</th>
+                                    <th class="px-6 py-4">Holat</th>
+                                    <th class="px-6 py-4 text-right">Narxi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-white/10 text-sm">
+                                {% for test in tests_created %}
+                                    <tr>
+                                        <td class="px-6 py-4 text-gray-900 dark:text-white">{{ test.title }}</td>
+                                        <td class="px-6 py-4"><span class="text-indigo-500">{{ test.app }}</span></td>
+                                        <td class="px-6 py-4">
+                                            {% if test.status == 'active' %}<span class="text-green-500">Faol</span>{% else %}<span class="text-gray-500">{{ test.status }}</span>{% endif %}
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            {% if test.price > 0 %}{{ test.price|floatformat:0 }} UZS{% else %}<span class="text-green-500">Bepul</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-6 text-center text-gray-500 text-sm">Yaratilgan testlar topilmadi</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Permissions Block -->         {% if user.user_type == 'student' or user.user_type == 'teacher' %}
+            <div class="bg-white/40 dark:bg-black/50 backdrop-blur-2xl rounded-2xl shadow-lg border border-white/50 dark:border-white/10 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-black/40">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-receipt text-indigo-500"></i> Tranzaksiyalar
+                    </h3>
+                </div>
+                <div class="p-0 overflow-x-auto">
+                    {% if transactions %}
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50/50 dark:bg-black/40 text-gray-500 text-xs">
+                                <tr>
+                                    <th class="px-6 py-4">Sana</th>
+                                    <th class="px-6 py-4">Turi</th>
+                                    <th class="px-6 py-4">Izoh</th>
+                                    <th class="px-6 py-4 text-right">Summa</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-white/10 text-sm">
+                                {% for trx in transactions %}
+                                    <tr>
+                                        <td class="px-6 py-4 text-gray-500">{{ trx.created_at|date:"d.m.Y H:i" }}</td>
+                                        <td class="px-6 py-4">
+                                            {% if trx.transaction_type == 'deposit' %}<span class="text-green-500">Kirim</span>
+                                            {% elif trx.transaction_type == 'purchase' %}<span class="text-red-500">Xarid</span>
+                                            {% elif trx.transaction_type == 'withdrawal' %}<span class="text-orange-500">Chiqim</span>
+                                            {% else %}{{ trx.transaction_type }}{% endif %}
+                                        </td>
+                                        <td class="px-6 py-4 text-gray-900 dark:text-white">{{ trx.description }}</td>
+                                        <td class="px-6 py-4 text-right font-bold {% if trx.amount > 0 %}text-green-500{% else %}text-red-500{% endif %}">
+                                            {{ trx.amount|floatformat:0 }} UZS
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-6 text-center text-gray-500 text-sm">Tranzaksiyalar topilmadi</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 
 <!-- DELETE CONFIRMATION MODAL -->
