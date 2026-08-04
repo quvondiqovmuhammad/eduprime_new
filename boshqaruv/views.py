@@ -437,7 +437,7 @@ def promote_to_admin(request, user_id):
     
     # Faqat student yoki teacher ni admin qila olish
     if user.user_type not in ['student', 'teacher']:
-        messages.error(request, "Faqat student yoki o'qituvchini admin qila olasiz.")
+        messages.error(request, "Faqat student yoki ustozni admin qila olasiz.")
         return redirect('boshqaruv:admin_management')
     
     # Admin qilish
@@ -680,6 +680,15 @@ def finance_withdraw_view(request, user_id):
     return redirect(f"{reverse('boshqaruv:finance_search')}?unique_id={target_user.unique_id}")
 
 
+APP_LABELS = {
+    'attestatsiya': 'Attestatsiya',
+    'dtm': 'DTM',
+    'ielts': 'IELTS',
+    'sat': 'SAT',
+    'milliy': 'Milliy',
+    'core': 'Umumiy',
+}
+
 @login_required
 @admin_required
 def user_detail(request, user_id):
@@ -689,6 +698,15 @@ def user_detail(request, user_id):
     context = {
         'target_user': target_user,
     }
+    
+    if target_user.user_type == 'teacher':
+        test_ruxsatlari = []
+        from users.models import ExamPermission
+        granted_perms = ExamPermission.objects.filter(teacher=target_user).values_list('exam_type', flat=True)
+        for code, name in APP_LABELS.items():
+            if code in granted_perms:
+                test_ruxsatlari.append({'code': code, 'name': name, 'status': 'qualified'})
+        context['test_ruxsatlari'] = test_ruxsatlari
     
     context.update(get_user_profile_data(target_user))
 
@@ -701,15 +719,6 @@ def user_detail(request, user_id):
 def exam_analytics(request, exam_type):
     """Specific exam analytics page"""
     from django.http import Http404
-    
-    APP_LABELS = {
-        'attestatsiya': 'Attestatsiya',
-        'dtm': 'DTM',
-        'ielts': 'IELTS',
-        'sat': 'SAT',
-        'milliy': 'Milliy',
-        'core': 'Umumiy',
-    }
     
     if exam_type not in APP_LABELS:
         raise Http404("Bunday fan mavjud emas")
@@ -752,36 +761,33 @@ def exam_teachers(request, exam_type):
     """Specific exam teachers dedicated page"""
     from django.http import Http404
     
-    APP_LABELS = {
-        'attestatsiya': 'Attestatsiya',
-        'dtm': 'DTM',
-        'ielts': 'IELTS',
-        'sat': 'SAT',
-        'milliy': 'Milliy',
-        'core': 'Umumiy',
-    }
-    
     if exam_type not in APP_LABELS:
         raise Http404("Bunday fan mavjud emas")
         
-    title = f"{APP_LABELS[exam_type]} - O'qituvchilar"
+    title = f"{APP_LABELS[exam_type]} - Ustozlar"
     
-    # Per-exam-type mapping rules
-    if exam_type == 'attestatsiya':
-        # Attestatsiya accepts any teacher with a valid subject assigned
-        teachers = CustomUser.objects.filter(
-            user_type='teacher', 
-            teacher_profile__subject__isnull=False
-        ).exclude(teacher_profile__subject='')
-    else:
-        # pending: mapping not yet defined for this exam type
-        teachers = CustomUser.objects.filter(user_type='teacher')
-    # Teachers without a subject (for the attach modal)
+    from users.models import ExamPermission
+    
+    teachers = CustomUser.objects.filter(
+        user_type='teacher',
+        exam_permissions__exam_type=exam_type
+    )
+        
+    attached_ids = teachers.values_list('id', flat=True)
     unassigned_teachers = CustomUser.objects.filter(
-        user_type='teacher'
-    ).filter(
-        Q(teacher_profile__subject__isnull=True) | Q(teacher_profile__subject='')
-    ).distinct()
+        user_type='teacher',
+        teacher_profile__subject__isnull=False
+    ).exclude(teacher_profile__subject='').exclude(id__in=attached_ids)
+    
+    # Apply eligibility filtering based on exam_type mapping rules
+    if exam_type == 'ielts':
+        unassigned_teachers = unassigned_teachers.filter(teacher_profile__subject='Ingliz tili')
+    elif exam_type == 'sat':
+        # Future note: To assemble a single SAT test using questions from both subjects, 
+        # a separate larger feature will be needed. This rule just dictates attachment eligibility.
+        unassigned_teachers = unassigned_teachers.filter(teacher_profile__subject__in=['Matematika', 'Ingliz tili'])
+    
+    unassigned_teachers = unassigned_teachers.distinct()
     
     from users.models import SUBJECT_CHOICES
         
@@ -799,20 +805,45 @@ def exam_teachers(request, exam_type):
 @admin_required
 def attach_exam_teacher(request, exam_type):
     """Assign a subject to an unassigned teacher to attach them"""
-    from users.models import CustomUser
+    from users.models import CustomUser, ExamPermission
     
     if request.method == 'POST':
         user_id = request.POST.get('user_id')
-        subject = request.POST.get('subject')
-        if user_id and subject:
+        if user_id:
             teacher = get_object_or_404(CustomUser, id=user_id, user_type='teacher')
-            profile = teacher.teacher_profile
-            profile.subject = subject
-            profile.save()
-            messages.success(request, f"{teacher.get_full_name() or teacher.username} uchun {subject} fani biriktirildi.")
-        else:
-            messages.error(request, "Ustoz yoki fan to'liq tanlanmagan.")
+            profile = getattr(teacher, 'teacher_profile', None)
+            subject = profile.subject if profile else ''
             
+            if subject:
+                # Validate eligibility against rules
+                is_eligible = True
+                if exam_type == 'ielts' and subject != 'Ingliz tili':
+                    is_eligible = False
+                elif exam_type == 'sat' and subject not in ['Matematika', 'Ingliz tili']:
+                    is_eligible = False
+                    
+                if not is_eligible:
+                    messages.error(request, f"Ushbu ustozning fani ({subject}) {exam_type.upper()} testiga biriktirishga mos kelmaydi.")
+                else:
+                    ExamPermission.objects.get_or_create(teacher=teacher, exam_type=exam_type)
+                    messages.success(request, f"{teacher.get_full_name() or teacher.username} ({subject}) ushbu test turiga muvaffaqiyatli biriktirildi.")
+            else:
+                messages.error(request, "Tanlangan ustozning fani tizimda belgilanmaganligi sababli biriktirib bo'lmadi. Avval ustoz profiliga kirib fan belgilang.")
+        else:
+            messages.error(request, "Ustoz tanlanmagan.")
+            
+    return redirect('boshqaruv:exam_teachers', exam_type=exam_type)
+
+@login_required
+@admin_required
+def remove_exam_teacher(request, exam_type, user_id):
+    """Remove explicitly attached teacher from exam type"""
+    from users.models import CustomUser, ExamPermission
+    if request.method == 'POST':
+        teacher = get_object_or_404(CustomUser, id=user_id, user_type='teacher')
+        deleted, _ = ExamPermission.objects.filter(teacher=teacher, exam_type=exam_type).delete()
+        if deleted:
+            messages.success(request, f"{teacher.get_full_name() or teacher.username} ushbu test turidan olib tashlandi.")
     return redirect('boshqaruv:exam_teachers', exam_type=exam_type)
 
 

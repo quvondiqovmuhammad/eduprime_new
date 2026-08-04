@@ -16,15 +16,39 @@ TEST_CATEGORIES = (
 )
 
 SUBJECT_CHOICES = (
-    ('Matematika', 'Matematika'),
-    ('Fizika', 'Fizika'),
-    ('Ona tili va adabiyot', 'Ona tili va adabiyot'),
-    ('Ingliz tili', 'Ingliz tili'),
-    ('Tarix', 'Tarix'),
-    ('Kimyo', 'Kimyo'),
+    ('Arab tili', 'Arab tili'),
     ('Biologiya', 'Biologiya'),
+    ("Boshlang'ich ta'lim", "Boshlang'ich ta'lim"),
+    ("Chaqiriqqacha boshlang'ich tayyorgarlik", "Chaqiriqqacha boshlang'ich tayyorgarlik"),
+    ('Chizmachilik', 'Chizmachilik'),
+    ('Fizika', 'Fizika'),
+    ('Fransuz tili', 'Fransuz tili'),
     ('Geografiya', 'Geografiya'),
-    ('Rus tili', 'Rus tili'),
+    ('Huquq', 'Huquq'),
+    ('Informatika va axborot texnologiyalari', 'Informatika va axborot texnologiyalari'),
+    ('Ingliz tili', 'Ingliz tili'),
+    ('Iqtisodiy bilim asoslari', 'Iqtisodiy bilim asoslari'),
+    ('Jismoniy tarbiya', 'Jismoniy tarbiya'),
+    ('Kimyo', 'Kimyo'),
+    ('Koreys tili', 'Koreys tili'),
+    ('Logopediya va oligofrenopedagogika', 'Logopediya va oligofrenopedagogika'),
+    ("Maktabgacha ta'lim", "Maktabgacha ta'lim"),
+    ('Matematika', 'Matematika'),
+    ('Musiqa madaniyati', 'Musiqa madaniyati'),
+    ('Nemis tili', 'Nemis tili'),
+    ('Ona tili va adabiyot', 'Ona tili va adabiyot'),
+    ('Psixologiya', 'Psixologiya'),
+    ('Qoraqalpoq tili va adabiyoti', 'Qoraqalpoq tili va adabiyoti'),
+    ('Qozoq tili va adabiyoti', 'Qozoq tili va adabiyoti'),
+    ("Qirg'iz tili va adabiyoti", "Qirg'iz tili va adabiyoti"),
+    ('Rus tili va adabiyoti', 'Rus tili va adabiyoti'),
+    ('Tarbiya', 'Tarbiya'),
+    ('Tarix', 'Tarix'),
+    ("Tasviriy san'at", "Tasviriy san'at"),
+    ('Texnologiya', 'Texnologiya'),
+    ('Tojik tili va adabiyoti', 'Tojik tili va adabiyoti'),
+    ('Turkman tili va adabiyoti', 'Turkman tili va adabiyoti'),
+    ('Xitoy tili', 'Xitoy tili'),
 )
 
 LANGUAGE_CHOICES = (
@@ -237,3 +261,18 @@ def manage_user_profiles(sender, instance, created, **kwargs):
             FinanceProfile.objects.get_or_create(user=instance)
         elif instance.user_type == 'admin':
             AdminProfile.objects.get_or_create(user=instance)
+
+# ==========================================
+# 7. EXAM PERMISSION MODELI
+# ==========================================
+class ExamPermission(models.Model):
+    """Explicitly stores which teachers are attached to which exam types."""
+    teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='exam_permissions')
+    exam_type = models.CharField(max_length=50, verbose_name="Test turi")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('teacher', 'exam_type')
+
+    def __str__(self):
+        return f"{self.teacher.username} - {self.exam_type}"

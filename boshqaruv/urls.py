@@ -26,5 +26,6 @@ urlpatterns = [
     path('fan/<str:exam_type>/', views.exam_analytics, name='exam_analytics'),
     path('fan/<str:exam_type>/ustozlar/', views.exam_teachers, name='exam_teachers'),
     path('fan/<str:exam_type>/ustozlar/biriktirish/', views.attach_exam_teacher, name='attach_exam_teacher'),
+    path('fan/<str:exam_type>/ustozlar/<int:user_id>/olib-tashlash/', views.remove_exam_teacher, name='remove_exam_teacher'),
     path('fan/<str:exam_type>/chart-data/', views.exam_chart_data, name='exam_chart_data'),
 ]

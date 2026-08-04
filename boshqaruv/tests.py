@@ -1390,31 +1390,112 @@ class ExamTeachersTests(TestCase):
         )
         TeacherProfile.objects.create(user=self.teacher_without_subject, subject='')
 
-    def test_exam_teachers_attestatsiya(self):
-        """Attestatsiya should only include teachers with a subject"""
+    def test_exam_teachers_empty_by_default(self):
+        """Newly-made teacher (role + subject set, no explicit attachment) shouldn't appear on lists"""
         self.client.login(username='superadmin', password='123')
-        response = self.client.get(reverse('boshqaruv:exam_teachers', args=['attestatsiya']))
-        self.assertEqual(response.status_code, 200)
-        teachers = response.context['teachers']
-        self.assertIn(self.teacher_with_subject, teachers)
-        self.assertNotIn(self.teacher_without_subject, teachers)
+        # Check Attestatsiya
+        resp = self.client.get(reverse('boshqaruv:exam_teachers', args=['attestatsiya']))
+        self.assertNotIn(self.teacher_with_subject, resp.context['teachers'])
+        self.assertIn(self.teacher_with_subject, resp.context['unassigned_teachers'])
+        # Check DTM
+        resp = self.client.get(reverse('boshqaruv:exam_teachers', args=['dtm']))
+        self.assertNotIn(self.teacher_with_subject, resp.context['teachers'])
+        
+        # Check Test Ruxsatlari card
+        resp = self.client.get(reverse('boshqaruv:user_detail', args=[self.teacher_with_subject.id]))
+        # The card shouldn't show any 'qualified' exam
+        test_ruxsatlari = resp.context['test_ruxsatlari']
+        self.assertEqual(len(test_ruxsatlari), 0)
 
-    def test_exam_teachers_other(self):
-        """Other exams should include all teachers (pending mapping)"""
+    def test_attach_and_remove_exam_teacher(self):
+        """Explicit attach/remove flows"""
         self.client.login(username='superadmin', password='123')
-        response = self.client.get(reverse('boshqaruv:exam_teachers', args=['dtm']))
-        self.assertEqual(response.status_code, 200)
-        teachers = response.context['teachers']
-        self.assertIn(self.teacher_with_subject, teachers)
-        self.assertIn(self.teacher_without_subject, teachers)
-
-    def test_attach_exam_teacher(self):
-        """attach_exam_teacher should update the subject"""
-        self.client.login(username='superadmin', password='123')
+        # Attach to attestatsiya
         response = self.client.post(
             reverse('boshqaruv:attach_exam_teacher', args=['attestatsiya']),
-            {'user_id': self.teacher_without_subject.id, 'subject': 'Fizika'}
+            {'user_id': self.teacher_with_subject.id}
         )
         self.assertEqual(response.status_code, 302)
-        self.teacher_without_subject.refresh_from_db()
-        self.assertEqual(self.teacher_without_subject.teacher_profile.subject, 'Fizika')
+        
+        # Verify they are now in the list and card
+        resp = self.client.get(reverse('boshqaruv:exam_teachers', args=['attestatsiya']))
+        self.assertIn(self.teacher_with_subject, resp.context['teachers'])
+        
+        resp = self.client.get(reverse('boshqaruv:user_detail', args=[self.teacher_with_subject.id]))
+        self.assertEqual(len(resp.context['test_ruxsatlari']), 1)
+        self.assertEqual(resp.context['test_ruxsatlari'][0]['code'], 'attestatsiya')
+        
+        # Also attach to DTM to test multi
+        self.client.post(reverse('boshqaruv:attach_exam_teacher', args=['dtm']), {'user_id': self.teacher_with_subject.id})
+        
+        # Remove from attestatsiya
+        resp = self.client.post(
+            reverse('boshqaruv:remove_exam_teacher', args=['attestatsiya', self.teacher_with_subject.id])
+        )
+        self.assertEqual(resp.status_code, 302)
+        
+        # Verify removed from attestatsiya but DTM remains
+        resp = self.client.get(reverse('boshqaruv:exam_teachers', args=['attestatsiya']))
+        self.assertNotIn(self.teacher_with_subject, resp.context['teachers'])
+        
+        resp = self.client.get(reverse('boshqaruv:exam_teachers', args=['dtm']))
+        self.assertIn(self.teacher_with_subject, resp.context['teachers'])
+        
+        # Card should now have 1 (DTM)
+        resp = self.client.get(reverse('boshqaruv:user_detail', args=[self.teacher_with_subject.id]))
+        self.assertEqual(len(resp.context['test_ruxsatlari']), 1)
+        self.assertEqual(resp.context['test_ruxsatlari'][0]['code'], 'dtm')
+
+    def test_ielts_and_sat_eligibility(self):
+        """IELTS and SAT should filter the unassigned teachers list by specific subjects"""
+        self.client.login(username='superadmin', password='123')
+        
+        from users.models import TeacherProfile
+        
+        # Create an English teacher
+        t_english = User.objects.create_user(username='t_eng', email='eng@ex.com', password='123', user_type='teacher')
+        TeacherProfile.objects.create(user=t_english, subject='Ingliz tili')
+        
+        # Create a Math teacher
+        t_math = User.objects.create_user(username='t_math', email='math@ex.com', password='123', user_type='teacher')
+        TeacherProfile.objects.create(user=t_math, subject='Matematika')
+        
+        # Check IELTS list (only English teacher)
+        resp_ielts = self.client.get(reverse('boshqaruv:exam_teachers', args=['ielts']))
+        unassigned_ielts = resp_ielts.context['unassigned_teachers']
+        self.assertIn(t_english, unassigned_ielts)
+        self.assertNotIn(t_math, unassigned_ielts)
+        self.assertNotIn(self.teacher_with_subject, unassigned_ielts) # has 'Matematika'
+        
+        # Check SAT list (English and Math teachers)
+        resp_sat = self.client.get(reverse('boshqaruv:exam_teachers', args=['sat']))
+        unassigned_sat = resp_sat.context['unassigned_teachers']
+        self.assertIn(t_english, unassigned_sat)
+        self.assertIn(t_math, unassigned_sat)
+        self.assertIn(self.teacher_with_subject, unassigned_sat) # has 'Matematika'
+        
+        # Create a Physics teacher and verify they are excluded from both
+        t_physics = User.objects.create_user(username='t_phys', email='phys@ex.com', password='123', user_type='teacher')
+        TeacherProfile.objects.create(user=t_physics, subject='Fizika')
+        
+        resp_ielts = self.client.get(reverse('boshqaruv:exam_teachers', args=['ielts']))
+        self.assertNotIn(t_physics, resp_ielts.context['unassigned_teachers'])
+        
+        resp_sat = self.client.get(reverse('boshqaruv:exam_teachers', args=['sat']))
+        self.assertNotIn(t_physics, resp_sat.context['unassigned_teachers'])
+
+        # Attestatsiya should include all 3
+        resp_att = self.client.get(reverse('boshqaruv:exam_teachers', args=['attestatsiya']))
+        self.assertIn(t_english, resp_att.context['unassigned_teachers'])
+        self.assertIn(t_math, resp_att.context['unassigned_teachers'])
+        self.assertIn(t_physics, resp_att.context['unassigned_teachers'])
+
+    def test_remove_requires_admin(self):
+        """Remove action requires admin permission"""
+        # A student should not be able to remove an attachment
+        self.client.login(username='student_user', password='123')
+        resp = self.client.post(
+            reverse('boshqaruv:remove_exam_teacher', args=['attestatsiya', self.teacher_with_subject.id])
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn(reverse('users:login'), resp.url)

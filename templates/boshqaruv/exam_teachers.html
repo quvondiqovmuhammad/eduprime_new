@@ -2,6 +2,13 @@
 
 {% block title %}{{ title }} - Boshqaruv Paneli{% endblock %}
 
+{% block header_actions %}
+<button onclick="document.getElementById('attach-modal').classList.remove('hidden')" class="inline-flex items-center gap-2 h-10 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
+    <i class="fas fa-plus"></i>
+    Ustoz biriktirish
+</button>
+{% endblock %}
+
 {% block content %}
 <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
@@ -9,11 +16,6 @@
         <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">👨‍🏫 {{ title }}</h1>
         <p class="text-slate-500">Bu ro'yxatga kiritilgan ustozlar ushbu tizimda ishlash huquqiga ega.</p>
     </div>
-    
-    <button onclick="document.getElementById('attach-modal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
-        <i class="fas fa-plus"></i>
-        O'qituvchi biriktirish
-    </button>
 </div>
 
 <!-- Teachers Table -->
@@ -24,6 +26,7 @@
                 <tr>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Foydalanuvchi</th>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Fan</th>
+                    <th class="px-6 py-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Amallar</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-white/30 dark:divide-white/10">
@@ -49,10 +52,18 @@
                                 <span class="text-xs text-gray-500">-</span>
                             {% endif %}
                         </td>
+                        <td class="px-6 py-4 text-right">
+                            <form action="{% url 'boshqaruv:remove_exam_teacher' exam_type teacher.id %}" method="POST" class="inline" onsubmit="return confirm('Rostdan ham bu ustozni ushbu test turidan olib tashlamoqchimisiz?');">
+                                {% csrf_token %}
+                                <button type="submit" class="w-8 h-8 rounded-full bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors" title="Olib tashlash">
+                                    <i class="fas fa-trash-alt text-sm"></i>
+                                </button>
+                            </form>
+                        </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="2" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                        <td colspan="3" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
                             <div class="text-4xl mb-2">📭</div>
                             Hozircha ustozlar biriktirilmagan
                         </td>
@@ -67,7 +78,7 @@
 <div id="attach-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-700">
         <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">O'qituvchi Biriktirish</h3>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Ustoz Biriktirish</h3>
             <button onclick="document.getElementById('attach-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
                 <i class="fas fa-times"></i>
             </button>
@@ -76,27 +87,21 @@
             {% csrf_token %}
             <div class="p-6 space-y-4">
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                    Ro'yxatda faqat fani belgilanmagan ustozlar ko'rsatilgan. Ustozga fan belgilashingiz bilan u ushbu ro'yxatga qo'shiladi.
+                    Ro'yxatda ushbu test turiga biriktirilmagan ustozlar ko'rsatilgan. Tanlangan ustozning fani avtomatik aniqlanadi.
                 </p>
                 
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ustozni tanlang</label>
-                    <select name="user_id" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="">-- Tanlang --</option>
+                    <select name="user_id" id="teacher-select" required onchange="document.getElementById('teacher-subject-display').textContent = this.options[this.selectedIndex].dataset.subject || 'Fani belgilanmagan'" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="" data-subject="Fani belgilanmagan">-- Tanlang --</option>
                         {% for t in unassigned_teachers %}
-                            <option value="{{ t.id }}">{{ t.get_full_name|default:t.username }} (@{{ t.username }})</option>
+                            <option value="{{ t.id }}" data-subject="{{ t.teacher_profile.subject|default:'Fani belgilanmagan' }}">{{ t.get_full_name|default:t.username }} (@{{ t.username }})</option>
                         {% endfor %}
                     </select>
                 </div>
                 
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Fanini belgilang</label>
-                    <select name="subject" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="">-- Fan tanlang --</option>
-                        {% for val, name in SUBJECT_CHOICES %}
-                            <option value="{{ val }}">{{ name }}</option>
-                        {% endfor %}
-                    </select>
+                <div class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30 rounded-xl">
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Ustozning fani: <span id="teacher-subject-display" class="text-blue-600 dark:text-blue-400 font-bold">Fani belgilanmagan</span></p>
                 </div>
             </div>
             <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex justify-end gap-3">

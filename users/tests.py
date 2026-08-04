@@ -143,11 +143,13 @@ class ProfileViewTests(TestCase):
         self.assertNotContains(response, 'Hamyon')
         self.client.logout()
 
-        # 3. O'qituvchi Hamyon ni ko'rishi kerak, Xavf zonasi yo'q
+        # 3. Ustoz Hamyon ni ko'rishi kerak, Xavf zonasi yo'q
         self.client.login(username='teacher1', password='pass')
         response = self.client.get(reverse('users:profile'))
         self.assertNotContains(response, 'Xavf zonasi')
         self.assertContains(response, 'Hamyon')
+        self.assertContains(response, 'Test Ruxsatlari')
+        self.assertContains(response, 'Yaratilgan Testlar')
         self.client.logout()
 
     def test_delete_account_endpoint_protection(self):
@@ -160,7 +162,7 @@ class ProfileViewTests(TestCase):
         self.assertFalse(self.student2.is_active)
         self.client.logout()
 
-        # O'qituvchi yoki Admin uchun PermissionDenied qaytishi kerak (403)
+        # Ustoz yoki Admin uchun PermissionDenied qaytishi kerak (403)
         self.client.login(username='admin1', password='pass')
         response = self.client.post(reverse('users:delete_account'))
         self.assertEqual(response.status_code, 403)
@@ -205,3 +207,44 @@ class ProfileViewTests(TestCase):
         self.assertEqual(self.student.user_type, 'student')
         self.assertTrue(self.student.is_active)
 
+class TeacherDashboardTests(TestCase):
+    def setUp(self):
+        self.User = get_user_model()
+        self.teacher = self.User.objects.create_user(username='teacherdash', email='teacherdash@example.com', password='123', user_type='teacher')
+        self.student = self.User.objects.create_user(username='studentdash', email='studentdash@example.com', password='123', user_type='student')
+        self.student2 = self.User.objects.create_user(username='studentdash2', email='studentdash2@example.com', password='123', user_type='student')
+        
+        from attestatsiya.models import AttestatsiyaTest, AttestatsiyaTestAttempt
+        # Create two tests
+        self.test1 = AttestatsiyaTest.objects.create(title="Test 1", author=self.teacher, status='active', price=0)
+        self.test2 = AttestatsiyaTest.objects.create(title="Test 2", author=self.teacher, status='active', price=0)
+        
+        # Student 1 attempts test 1 and test 2
+        AttestatsiyaTestAttempt.objects.create(test=self.test1, student=self.student, is_submitted=True)
+        AttestatsiyaTestAttempt.objects.create(test=self.test2, student=self.student, is_submitted=True)
+        
+        # Student 2 attempts test 1
+        AttestatsiyaTestAttempt.objects.create(test=self.test1, student=self.student2, is_submitted=True)
+
+    def test_teacher_dashboard_stats_and_layout(self):
+        self.client.login(username='teacherdash', password='123')
+        response = self.client.get(reverse('users:teacher_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        
+        # 1. Renders using base_panel.html
+        self.assertTemplateUsed(response, 'boshqaruv/base_panel.html')
+        self.assertContains(response, 'sidebar')
+        
+        # 2. Stats compute correctly
+        self.assertEqual(response.context['unique_solvers'], 2)  # Two distinct students
+        self.assertEqual(response.context['total_attempts_count'], 3)  # Three total attempts
+
+        
+        # 3. Dark mode toggle works (present in base_panel)
+        self.assertContains(response, 'darkModeToggle')
+        
+        # 4. Regression checks
+        self.assertContains(response, 'Umumiy Daromad')
+        self.assertContains(response, 'Faol Testlar')
+        self.assertContains(response, 'Mening Testlarim')
+        self.assertContains(response, 'Yangi Test Yaratish')

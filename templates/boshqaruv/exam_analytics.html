@@ -2,16 +2,19 @@
 
 {% block title %}{{ title }} Statistikasi - Boshqaruv Paneli{% endblock %}
 
+{% block header_actions %}
+<a href="{% url 'boshqaruv:exam_teachers' exam_type %}" class="inline-flex items-center gap-2 h-10 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
+    <i class="fas fa-chalkboard-teacher"></i>
+    Ustozlar
+</a>
+{% endblock %}
+
 {% block content %}
 <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
         <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">📊 {{ title }} Statistikasi</h1>
         <p class="text-slate-500">{{ title }} fani bo'yicha umumiy holat</p>
     </div>
-    <a href="{% url 'boshqaruv:exam_teachers' exam_type %}" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-semibold transition-colors shadow-lg shadow-indigo-500/30">
-        <i class="fas fa-chalkboard-teacher"></i>
-        O'qituvchilar
-    </a>
 </div>
 <!-- Stat Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">

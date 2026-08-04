@@ -332,7 +332,7 @@ def test_result_view(request, attempt_id):
     """Test natijasini ko'rsatish"""
     attempt = get_object_or_404(AttestatsiyaTestAttempt, id=attempt_id)
     
-    # Ruxsat tekshiruvi: o'zi, test muallifi, admin, yoki attestatsiya o'qituvchisi
+    # Ruxsat tekshiruvi: o'zi, test muallifi, admin, yoki attestatsiya ustozi
     is_owner = attempt.student == request.user
     is_author = attempt.test.author == request.user
     is_admin = request.user.user_type == 'admin' or request.user.is_superuser

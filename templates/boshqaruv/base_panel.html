@@ -183,7 +183,19 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Boshqaruv</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Admin paneli</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            {% if request.user.is_superuser %}
+                                Superadmin paneli
+                            {% elif request.user.user_type == 'admin' %}
+                                Admin paneli
+                            {% elif request.user.user_type == 'teacher' %}
+                                Ustoz paneli
+                            {% elif request.user.user_type == 'finance' %}
+                                Moliya paneli
+                            {% else %}
+                                Boshqaruv paneli
+                            {% endif %}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -241,13 +253,7 @@
                 <span>Ustozlar</span>
             </a>
             
-            {% if request.user.is_superuser %}
-            <a href="{% url 'boshqaruv:user_list' %}?type=admin" 
-               class="nav-item {% if request.GET.type == 'admin' %}active{% endif %} ml-4 text-sm py-2">
-                <i class="fas fa-user-shield"></i>
-                <span>Adminlar</span>
-            </a>
-            {% endif %}
+
             
             <a href="{% url 'boshqaruv:user_list' %}?type=finance" 
                class="nav-item {% if request.GET.type == 'finance' %}active{% endif %} ml-4 text-sm py-2">
@@ -316,6 +322,8 @@
     <!-- Main Content -->
     <main class="main-content relative">
         <div class="absolute top-6 right-6 z-50 flex items-center gap-3">
+            {% block header_actions %}{% endblock %}
+            
             <!-- Theme Toggle Button -->
             <button id="theme-toggle" type="button" class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-lg">
                 <span id="theme-icon" class="text-lg">🌙</span>

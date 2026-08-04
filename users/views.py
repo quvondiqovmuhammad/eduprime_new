@@ -124,6 +124,17 @@ def profile_view(request):
             return redirect('users:profile')
 
     context = {'user': user}
+    
+    if user.user_type == 'teacher':
+        test_ruxsatlari = []
+        from users.models import ExamPermission
+        from boshqaruv.views import APP_LABELS
+        granted_perms = ExamPermission.objects.filter(teacher=user).values_list('exam_type', flat=True)
+        for code, name in APP_LABELS.items():
+            if code in granted_perms:
+                test_ruxsatlari.append({'code': code, 'name': name, 'status': 'qualified'})
+        context['test_ruxsatlari'] = test_ruxsatlari
+        
     context.update(get_user_profile_data(user))
     
     if user.user_type != 'student' or user.is_superuser:
@@ -404,16 +415,21 @@ def teacher_dashboard_view(request):
 
     # Umumiy statistika
     total_tests_count = my_tests.count()
-    total_students_count = AttestatsiyaTestAttempt.objects.filter(
+    active_tests_count = my_tests.filter(status='active').count()
+
+    # Unique students who solved my tests (across all attempts)
+    unique_solvers = AttestatsiyaTestAttempt.objects.filter(
         test__author=request.user,
         is_submitted=True
     ).values('student').distinct().count()
 
-    # New analytics — Transaction modelidan foydalanish
-    active_tests_count = my_tests.filter(status='active').count()
-    total_students = Transaction.objects.filter(
-        description__contains='Attestatsiya test sotib olindi',
+    # Total times solved (including repeat attempts)
+    total_attempts_count = AttestatsiyaTestAttempt.objects.filter(
+        test__author=request.user,
+        is_submitted=True
     ).count()
+
+    # New analytics — Transaction modelidan foydalanish
     total_revenue = Transaction.objects.filter(
         description__contains='Attestatsiya test sotib olindi',
     ).aggregate(total=Sum('amount'))['total'] or 0
@@ -421,9 +437,9 @@ def teacher_dashboard_view(request):
     context = {
         'my_tests': my_tests,
         'total_tests_count': total_tests_count,
-        'total_students_count': total_students_count,
         'active_tests_count': active_tests_count,
-        'total_students': total_students,
+        'unique_solvers': unique_solvers,
+        'total_attempts_count': total_attempts_count,
         'total_revenue': total_revenue,
     }
     return render(request, 'teacher/dashboard.html', context)
